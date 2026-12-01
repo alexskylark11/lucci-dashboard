@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-20",
+  "as_of": "2026-11-30",
   "weekly": [
     {
       "week_ending": "2026-07-03",
@@ -105,51 +105,68 @@
       "week_ending": "2026-11-20",
       "total_pods": 2497,
       "new_pods": 30
+    },
+    {
+      "week_ending": "2026-11-30",
+      "total_pods": 2532,
+      "new_pods": 37
     }
   ],
   "this_week_by_state": [
     {
-      "state": "VA",
+      "state": "FL",
       "count": 7
     },
     {
-      "state": "FL",
-      "count": 6
-    },
-    {
-      "state": "CA",
-      "count": 3
-    },
-    {
-      "state": "LA",
-      "count": 3
+      "state": "VA",
+      "count": 4
     },
     {
       "state": "NY",
-      "count": 2
+      "count": 3
     },
     {
       "state": "IL",
+      "count": 3
+    },
+    {
+      "state": "NC",
+      "count": 3
+    },
+    {
+      "state": "NJ",
       "count": 2
+    },
+    {
+      "state": "GA",
+      "count": 2
+    },
+    {
+      "state": "TX",
+      "count": 1
     },
     {
       "state": "AZ",
       "count": 1
     },
     {
-      "state": "IN",
+      "state": "WA",
       "count": 1
     },
     {
-      "state": "OR",
+      "state": "OH",
       "count": 1
     },
     {
-      "state": "NJ",
+      "state": "DC",
       "count": 1
     },
     {
-      "state": "MA",
+      "state": "LA",
+      "count": 1
+    },
+    {
+      "state": "MN",
       "count": 1
     },
     {
@@ -157,43 +174,59 @@
       "count": 1
     },
     {
-      "state": "TN",
+      "state": "CA",
+      "count": 1
+    },
+    {
+      "state": "MA",
+      "count": 1
+    },
+    {
+      "state": "CT",
+      "count": 1
+    },
+    {
+      "state": "CO",
+      "count": 1
+    },
+    {
+      "state": "ID",
       "count": 1
     }
   ],
   "this_week_by_channel_on": [
     {
       "channel": "RESTAURANT",
-      "count": 8
+      "count": 13
     },
     {
       "channel": "BAR/TAVERN",
-      "count": 3
+      "count": 4
     },
     {
       "channel": "GOLF/ COUNTRY CLUB",
-      "count": 2
-    },
-    {
-      "channel": "HOTEL/ MOTEL",
-      "count": 2
+      "count": 1
     },
     {
       "channel": "OTHER ON PREMISE",
+      "count": 1
+    },
+    {
+      "channel": "HOTEL/ MOTEL",
       "count": 1
     }
   ],
   "this_week_by_channel_off": [
     {
-      "channel": "SUPERMARKET",
-      "count": 5
-    },
-    {
       "channel": "LIQUOR/PACKAGE STORE",
-      "count": 3
+      "count": 6
     },
     {
-      "channel": "FINE WINE STORE",
+      "channel": "SUPERMARKET",
+      "count": 6
+    },
+    {
+      "channel": "CONVENIENCE/ GAS",
       "count": 2
     },
     {
@@ -201,15 +234,11 @@
       "count": 1
     },
     {
-      "channel": "CONVENIENCE/ GAS",
+      "channel": "FINE WINE STORE",
       "count": 1
     },
     {
       "channel": "SMALL GROCERY STORE",
-      "count": 1
-    },
-    {
-      "channel": "WHOLESALE CLUB",
       "count": 1
     }
   ]
