@@ -1062,7 +1062,7 @@ if active_tab == "Overview":
     # Monthly detail — click column headers to sort
     st.markdown("<br>", unsafe_allow_html=True)
     section_title("Monthly Detail")
-    st.caption("Oct final · Dec MTD through 12/04/2026 (13% of month) (13 of 30 days = Nov final). Click any column to sort.")
+    st.caption("Oct & Nov final · Dec MTD through 12/04/2026 (13% of month). Click any column to sort.")
     cd_filt = channel_detail[channel_detail["Short"].isin(ov_months)].copy()
     cd_display = cd_filt[["Month", "Total Depletions", "Compare Ref", "Depl Change vs LM", "% Change vs LM", "On-Premise", "Off-Premise"]].copy()
     st.dataframe(
@@ -1322,7 +1322,7 @@ elif active_tab == "Depletions":
 
     # Monthly detail table — same-period MoM for partial months
     section_title("Monthly Depletion Detail")
-    st.caption(f"Samples excluded · as of {DEPLETION_AS_OF} · Oct final · Dec MTD through 12/04/2026 (13% of month). Click any column to sort.")
+    st.caption(f"Samples excluded · as of {DEPLETION_AS_OF} · Oct & Nov final · Dec MTD through 12/04/2026 (13% of month). Click any column to sort.")
     cd_filt = channel_detail[channel_detail["Short"].isin(dp_months)].copy()
     cd_display = cd_filt[["Month", "Total Depletions", "Total PODs", "Compare Ref", "Depl Change vs LM", "% Change vs LM", "On-Premise", "Off-Premise"]].copy()
     st.dataframe(
