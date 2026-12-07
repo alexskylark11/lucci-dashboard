@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-30",
+  "as_of": "2026-12-04",
   "weekly": [
     {
       "week_ending": "2026-07-03",
@@ -110,43 +110,48 @@
       "week_ending": "2026-11-30",
       "total_pods": 2532,
       "new_pods": 37
+    },
+    {
+      "week_ending": "2026-12-04",
+      "total_pods": 2556,
+      "new_pods": 25
     }
   ],
   "this_week_by_state": [
     {
       "state": "FL",
-      "count": 7
-    },
-    {
-      "state": "VA",
-      "count": 4
-    },
-    {
-      "state": "NY",
       "count": 3
-    },
-    {
-      "state": "IL",
-      "count": 3
-    },
-    {
-      "state": "NC",
-      "count": 3
-    },
-    {
-      "state": "NJ",
-      "count": 2
-    },
-    {
-      "state": "GA",
-      "count": 2
-    },
-    {
-      "state": "TX",
-      "count": 1
     },
     {
       "state": "AZ",
+      "count": 3
+    },
+    {
+      "state": "VA",
+      "count": 3
+    },
+    {
+      "state": "NY",
+      "count": 2
+    },
+    {
+      "state": "CO",
+      "count": 2
+    },
+    {
+      "state": "MA",
+      "count": 2
+    },
+    {
+      "state": "CT",
+      "count": 2
+    },
+    {
+      "state": "NV",
+      "count": 1
+    },
+    {
+      "state": "NC",
       "count": 1
     },
     {
@@ -154,50 +159,30 @@
       "count": 1
     },
     {
-      "state": "OH",
-      "count": 1
-    },
-    {
-      "state": "DC",
-      "count": 1
-    },
-    {
       "state": "LA",
       "count": 1
     },
     {
-      "state": "MN",
+      "state": "IL",
       "count": 1
     },
     {
-      "state": "ME",
+      "state": "SC",
       "count": 1
     },
     {
-      "state": "CA",
+      "state": "GA",
       "count": 1
     },
     {
-      "state": "MA",
-      "count": 1
-    },
-    {
-      "state": "CT",
-      "count": 1
-    },
-    {
-      "state": "CO",
-      "count": 1
-    },
-    {
-      "state": "ID",
+      "state": "DC",
       "count": 1
     }
   ],
   "this_week_by_channel_on": [
     {
       "channel": "RESTAURANT",
-      "count": 13
+      "count": 6
     },
     {
       "channel": "BAR/TAVERN",
@@ -208,10 +193,6 @@
       "count": 1
     },
     {
-      "channel": "OTHER ON PREMISE",
-      "count": 1
-    },
-    {
       "channel": "HOTEL/ MOTEL",
       "count": 1
     }
@@ -219,26 +200,18 @@
   "this_week_by_channel_off": [
     {
       "channel": "LIQUOR/PACKAGE STORE",
-      "count": 6
+      "count": 5
     },
     {
       "channel": "SUPERMARKET",
-      "count": 6
-    },
-    {
-      "channel": "CONVENIENCE/ GAS",
-      "count": 2
+      "count": 5
     },
     {
       "channel": "OTHER OFF PREMISE",
-      "count": 1
+      "count": 2
     },
     {
       "channel": "FINE WINE STORE",
-      "count": 1
-    },
-    {
-      "channel": "SMALL GROCERY STORE",
       "count": 1
     }
   ]

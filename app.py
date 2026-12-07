@@ -235,7 +235,7 @@ st.markdown(f"""
         </div>
         <div style="text-align:right;">
             <p style="margin:0; font-size:10px; color:rgba(255,255,255,0.55); letter-spacing:0.12em; text-transform:uppercase;">Data as of</p>
-            <p style="margin:0; font-size:13px; color:rgba(255,255,255,0.95); font-weight:700;">Depletions: 11/30/26</p>
+            <p style="margin:0; font-size:13px; color:rgba(255,255,255,0.95); font-weight:700;">Depletions: 12/04/26</p>
         </div>
     </div>
     <p class="lucci-period">Sales Intelligence Dashboard &middot; Samples / internal accounts excluded from depletions</p>
@@ -407,7 +407,7 @@ def pct_change_fmt(val):
 # Total excluded: 201 rows / 101.17 cases / 201 PODs.
 # PODs are unique distribution points (no double-counting repeat purchases).
 # "New PODs" = accounts activated for the FIRST time in a given month.
-DEPLETION_AS_OF = "11/30/2026"
+DEPLETION_AS_OF = "12/04/2026"
 
 # ─── REORDER METRICS + COHORT ANALYSIS ────────────────────────────────────
 # Rewritten by apply_dashboard_update.py from refresh_dashboard.py each week.
@@ -423,11 +423,11 @@ REORDER_METRICS = {
     "first_order_cases":     2793.92,
     "reorder_volume_pct":    54.8,
     "partial_month_split":   {
-        "month": "Nov",
-        "cases_from_existing_pods": 560.75,
-        "cases_from_new_pods":      98.75,
-        "pct_from_existing":        85.0,
-        "pct_from_new":             15.0,
+        "month": "Dec MTD",
+        "cases_from_existing_pods": 103.92,
+        "cases_from_new_pods":      16.83,
+        "pct_from_existing":        86.1,
+        "pct_from_new":             13.9,
     },
     "cohort_velocity": [
         {"first_month": "Dec", "pods": 26, "avg_ytd_cases": 8.02, "months_tracked": 11, "avg_monthly_velocity": 0.73},
@@ -442,6 +442,7 @@ REORDER_METRICS = {
         {"first_month": "Sep", "pods": 145, "avg_ytd_cases": 1.46, "months_tracked": 2, "avg_monthly_velocity": 0.73},
         {"first_month": "Oct", "pods": 131, "avg_ytd_cases": 1.11, "months_tracked": 1, "avg_monthly_velocity": 1.11},
         {"first_month": "Nov", "pods": 112, "avg_ytd_cases": 0.88, "months_tracked": 1, "avg_monthly_velocity": 0.88},
+        {"first_month": "Dec MTD", "pods": 21, "avg_ytd_cases": 0.8, "months_tracked": 1, "avg_monthly_velocity": 0.8},
     ],
 }
 
@@ -458,7 +459,8 @@ grand_monthly = pd.DataFrame([
     {"Month": "Aug", "Cases": 524.00, "PODs": 466},
     {"Month": "Sep", "Cases": 715.33, "PODs": 480},
     {"Month": "Oct", "Cases": 766.25, "PODs": 540},
-    {"Month": "Nov26", "Cases": 693.58, "PODs": 510},
+    {"Month": "Nov26", "Cases": 748.25, "PODs": 539},
+    {"Month": "Dec26", "Cases": 124.92, "PODs": 123},
 ])
 
 combined_monthly = pd.DataFrame([
@@ -474,7 +476,8 @@ combined_monthly = pd.DataFrame([
     {"Month": "Aug", "On-Premise": 169.00, "Off-Premise": 355.00},
     {"Month": "Sep", "On-Premise": 230.67, "Off-Premise": 484.67},
     {"Month": "Oct", "On-Premise": 294.83, "Off-Premise": 471.42},
-    {"Month": "Nov26", "On-Premise": 231.33, "Off-Premise": 462.25},
+    {"Month": "Nov26", "On-Premise": 242.58, "Off-Premise": 505.67},
+    {"Month": "Dec26", "On-Premise": 27.75, "Off-Premise": 97.17},
 ])
 
 # Channel breakdown — chronological (oldest → newest)
@@ -491,7 +494,8 @@ channel_detail = pd.DataFrame([
     {"Month": "Aug 2026", "Short": "Aug", "Total Depletions": 524.00, "Total PODs": 466, "On-Premise": 169.00, "Off-Premise": 355.00},
     {"Month": "Sep 2026", "Short": "Sep", "Total Depletions": 715.33, "Total PODs": 480, "On-Premise": 230.67, "Off-Premise": 484.67},
     {"Month": "Oct 2026", "Short": "Oct", "Total Depletions": 766.25, "Total PODs": 540, "On-Premise": 294.83, "Off-Premise": 471.42},
-    {"Month": "Nov 2026", "Short": "Nov26", "Total Depletions": 693.58, "Total PODs": 510, "On-Premise": 231.33, "Off-Premise": 462.25},
+    {"Month": "Nov 2026", "Short": "Nov26", "Total Depletions": 748.25, "Total PODs": 539, "On-Premise": 242.58, "Off-Premise": 505.67},
+    {"Month": "Dec 2026 (MTD 12/04)", "Short": "Dec26", "Total Depletions": 124.92, "Total PODs": 123, "On-Premise": 27.75, "Off-Premise": 97.17},
 ])
 
 # Same-period MTD comparison for partial months.
@@ -537,72 +541,72 @@ channel_detail["Compare Ref"] = prior_refs
 
 # ON-PREMISE state data (from latest depletion tab, tight scrub applied)
 on_states = pd.DataFrame([
-    {"State": "CA", "YTD Cases": 594.17, "YTD PODs": 192, "Apr Cases": 55.58, "Apr PODs": 36, "May Cases": 86.92, "May PODs": 50, "Jun Cases": 55.83, "Jun PODs": 30, "Jul Cases": 53.58, "Jul PODs": 33, "Aug Cases": 46.08, "Aug PODs": 32, "Sep Cases": 53.92, "Sep PODs": 28, "Oct Cases": 83.33, "Oct PODs": 45, "New Aug PODs": 13, "New Sep PODs": 9, "New Oct PODs": 19, "Nov Cases": 53.17, "Nov PODs": 31, "New Nov PODs": 5},
-    {"State": "NY", "YTD Cases": 308.58, "YTD PODs": 65, "Apr Cases": 19.17, "Apr PODs": 11, "May Cases": 33.75, "May PODs": 15, "Jun Cases": 52.08, "Jun PODs": 12, "Jul Cases": 29.00, "Jul PODs": 13, "Aug Cases": 19.08, "Aug PODs": 13, "Sep Cases": 45.17, "Sep PODs": 13, "Oct Cases": 41.67, "Oct PODs": 18, "New Aug PODs": 7, "New Sep PODs": 4, "New Oct PODs": 9, "Nov Cases": 30.42, "Nov PODs": 17, "New Nov PODs": 4},
-    {"State": "IL", "YTD Cases": 227.17, "YTD PODs": 149, "Apr Cases": 24.42, "Apr PODs": 9, "May Cases": 19.08, "May PODs": 17, "Jun Cases": 29.08, "Jun PODs": 23, "Jul Cases": 39.00, "Jul PODs": 17, "Aug Cases": 10.42, "Aug PODs": 14, "Sep Cases": 14.92, "Sep PODs": 14, "Oct Cases": 22.50, "Oct PODs": 16, "New Aug PODs": 9, "New Sep PODs": 8, "New Oct PODs": 9, "Nov Cases": 17.83, "Nov PODs": 15, "New Nov PODs": 8},
-    {"State": "FL", "YTD Cases": 177.75, "YTD PODs": 94, "Apr Cases": 35.08, "Apr PODs": 11, "May Cases": 10.67, "May PODs": 13, "Jun Cases": 9.50, "Jun PODs": 10, "Jul Cases": 23.17, "Jul PODs": 15, "Aug Cases": 12.08, "Aug PODs": 8, "Sep Cases": 10.58, "Sep PODs": 12, "Oct Cases": 21.33, "Oct PODs": 23, "New Aug PODs": 1, "New Sep PODs": 7, "New Oct PODs": 17, "Nov Cases": 32.08, "Nov PODs": 19, "New Nov PODs": 10},
-    {"State": "NJ", "YTD Cases": 164.00, "YTD PODs": 36, "Apr Cases": 6.25, "Apr PODs": 6, "May Cases": 21.67, "May PODs": 13, "Jun Cases": 15.00, "Jun PODs": 7, "Jul Cases": 25.42, "Jul PODs": 15, "Aug Cases": 13.17, "Aug PODs": 7, "Sep Cases": 12.17, "Sep PODs": 8, "Oct Cases": 25.25, "Oct PODs": 13, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 3, "Nov Cases": 15.08, "Nov PODs": 8, "New Nov PODs": 2},
-    {"State": "TX", "YTD Cases": 139.00, "YTD PODs": 45, "Apr Cases": 17.75, "Apr PODs": 12, "May Cases": 15.17, "May PODs": 13, "Jun Cases": 14.50, "Jun PODs": 12, "Jul Cases": 9.42, "Jul PODs": 8, "Aug Cases": 8.00, "Aug PODs": 9, "Sep Cases": 14.17, "Sep PODs": 9, "Oct Cases": 23.00, "Oct PODs": 12, "New Aug PODs": 3, "New Sep PODs": 3, "New Oct PODs": 5, "Nov Cases": 14.67, "Nov PODs": 13, "New Nov PODs": 3},
-    {"State": "NV", "YTD Cases": 94.00, "YTD PODs": 11, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 25.00, "May PODs": 3, "Jun Cases": 17.00, "Jun PODs": 2, "Jul Cases": 4.00, "Jul PODs": 3, "Aug Cases": 12.00, "Aug PODs": 2, "Sep Cases": 19.00, "Sep PODs": 4, "Oct Cases": 8.00, "Oct PODs": 4, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 2, "Nov Cases": 3.00, "Nov PODs": 3, "New Nov PODs": 0},
-    {"State": "AZ", "YTD Cases": 77.92, "YTD PODs": 61, "Apr Cases": 10.25, "Apr PODs": 7, "May Cases": 0.58, "May PODs": 5, "Jun Cases": 8.58, "Jun PODs": 9, "Jul Cases": 4.17, "Jul PODs": 4, "Aug Cases": 4.08, "Aug PODs": 4, "Sep Cases": 4.08, "Sep PODs": 4, "Oct Cases": 10.17, "Oct PODs": 7, "New Aug PODs": 1, "New Sep PODs": 2, "New Oct PODs": 4, "Nov Cases": 6.17, "Nov PODs": 8, "New Nov PODs": 2},
-    {"State": "CO", "YTD Cases": 68.17, "YTD PODs": 21, "Apr Cases": 5.00, "Apr PODs": 3, "May Cases": 11.33, "May PODs": 7, "Jun Cases": 9.00, "Jun PODs": 7, "Jul Cases": 9.50, "Jul PODs": 7, "Aug Cases": 5.50, "Aug PODs": 6, "Sep Cases": 6.33, "Sep PODs": 6, "Oct Cases": 7.00, "Oct PODs": 5, "New Aug PODs": 2, "New Sep PODs": 2, "New Oct PODs": 3, "Nov Cases": 9.00, "Nov PODs": 5, "New Nov PODs": 0},
-    {"State": "VA", "YTD Cases": 51.67, "YTD PODs": 16, "Apr Cases": 3.00, "Apr PODs": 2, "May Cases": 8.50, "May PODs": 4, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 7.00, "Aug PODs": 3, "Sep Cases": 6.00, "Sep PODs": 1, "Oct Cases": 17.00, "Oct PODs": 2, "New Aug PODs": 2, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 5.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "MA", "YTD Cases": 45.00, "YTD PODs": 27, "Apr Cases": 5.08, "Apr PODs": 3, "May Cases": 2.33, "May PODs": 5, "Jun Cases": 12.58, "Jun PODs": 12, "Jul Cases": 1.17, "Jul PODs": 3, "Aug Cases": 7.50, "Aug PODs": 9, "Sep Cases": 6.08, "Sep PODs": 4, "Oct Cases": 4.25, "Oct PODs": 4, "New Aug PODs": 4, "New Sep PODs": 1, "New Oct PODs": 2, "Nov Cases": 6.00, "Nov PODs": 3, "New Nov PODs": 0},
-    {"State": "NC", "YTD Cases": 37.33, "YTD PODs": 24, "Apr Cases": 6.33, "Apr PODs": 6, "May Cases": 2.83, "May PODs": 7, "Jun Cases": 1.08, "Jun PODs": 4, "Jul Cases": 4.67, "Jul PODs": 7, "Aug Cases": 4.08, "Aug PODs": 5, "Sep Cases": 5.58, "Sep PODs": 5, "Oct Cases": 5.17, "Oct PODs": 6, "New Aug PODs": 2, "New Sep PODs": 0, "New Oct PODs": 2, "Nov Cases": 7.50, "Nov PODs": 7, "New Nov PODs": 3},
-    {"State": "WA", "YTD Cases": 29.17, "YTD PODs": 16, "Apr Cases": 0.33, "Apr PODs": 4, "May Cases": 4.00, "May PODs": 3, "Jun Cases": 3.00, "Jun PODs": 2, "Jul Cases": 1.08, "Jul PODs": 2, "Aug Cases": 3.42, "Aug PODs": 5, "Sep Cases": 12.25, "Sep PODs": 6, "Oct Cases": 1.08, "Oct PODs": 2, "New Aug PODs": 3, "New Sep PODs": 3, "New Oct PODs": 1, "Nov Cases": 4.00, "Nov PODs": 3, "New Nov PODs": 1},
-    {"State": "OH", "YTD Cases": 24.75, "YTD PODs": 24, "Apr Cases": 1.67, "Apr PODs": 6, "May Cases": 0.67, "May PODs": 3, "Jun Cases": 2.42, "Jun PODs": 4, "Jul Cases": 3.17, "Jul PODs": 4, "Aug Cases": 1.33, "Aug PODs": 3, "Sep Cases": 2.42, "Sep PODs": 3, "Oct Cases": 3.58, "Oct PODs": 5, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 3, "Nov Cases": 3.33, "Nov PODs": 4, "New Nov PODs": 2},
-    {"State": "GA", "YTD Cases": 22.08, "YTD PODs": 10, "Apr Cases": 0.50, "Apr PODs": 1, "May Cases": 2.00, "May PODs": 1, "Jun Cases": 1.00, "Jun PODs": 2, "Jul Cases": 3.00, "Jul PODs": 2, "Aug Cases": 3.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 1, "Oct Cases": 4.50, "Oct PODs": 4, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 3, "Nov Cases": 5.83, "Nov PODs": 4, "New Nov PODs": 1},
-    {"State": "MI", "YTD Cases": 20.33, "YTD PODs": 11, "Apr Cases": 4.58, "Apr PODs": 4, "May Cases": 2.67, "May PODs": 3, "Jun Cases": 5.50, "Jun PODs": 5, "Jul Cases": 2.00, "Jul PODs": 2, "Aug Cases": 1.83, "Aug PODs": 3, "Sep Cases": 1.83, "Sep PODs": 3, "Oct Cases": 0.92, "Oct PODs": 2, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 0, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0},
-    {"State": "KY", "YTD Cases": 20.17, "YTD PODs": 13, "Apr Cases": 3.00, "Apr PODs": 1, "May Cases": 1.08, "May PODs": 2, "Jun Cases": 3.58, "Jun PODs": 6, "Jul Cases": 3.08, "Jul PODs": 3, "Aug Cases": 1.25, "Aug PODs": 2, "Sep Cases": 1.08, "Sep PODs": 2, "Oct Cases": 2.08, "Oct PODs": 2, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 0, "Nov Cases": 4.00, "Nov PODs": 2, "New Nov PODs": 1},
-    {"State": "MD", "YTD Cases": 20.08, "YTD PODs": 11, "Apr Cases": 5.17, "Apr PODs": 3, "May Cases": 1.33, "May PODs": 2, "Jun Cases": 3.08, "Jun PODs": 3, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 1.33, "Aug PODs": 2, "Sep Cases": 2.50, "Sep PODs": 3, "Oct Cases": 3.00, "Oct PODs": 2, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0},
-    {"State": "DE", "YTD Cases": 14.08, "YTD PODs": 5, "Apr Cases": 1.00, "Apr PODs": 1, "May Cases": 1.00, "May PODs": 1, "Jun Cases": 1.00, "Jun PODs": 1, "Jul Cases": 5.00, "Jul PODs": 3, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 2.00, "Oct PODs": 2, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "MO", "YTD Cases": 9.33, "YTD PODs": 7, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 3.33, "Jul PODs": 3, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 2.00, "Oct PODs": 1, "New Aug PODs": 1, "New Sep PODs": 2, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "NM", "YTD Cases": 8.92, "YTD PODs": 11, "Apr Cases": 1.17, "Apr PODs": 2, "May Cases": 1.25, "May PODs": 2, "Jun Cases": 1.00, "Jun PODs": 1, "Jul Cases": 1.58, "Jul PODs": 3, "Aug Cases": 2.58, "Aug PODs": 4, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 3, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0},
-    {"State": "DC", "YTD Cases": 8.92, "YTD PODs": 9, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 3.08, "May PODs": 2, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.08, "Sep PODs": 2, "Oct Cases": 0.08, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 1.25, "Nov PODs": 2, "New Nov PODs": 2},
-    {"State": "CT", "YTD Cases": 8.00, "YTD PODs": 5, "Apr Cases": 2.00, "Apr PODs": 2, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 2.00, "Jul PODs": 2, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 0, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0},
-    {"State": "IN", "YTD Cases": 7.58, "YTD PODs": 12, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 1.25, "May PODs": 3, "Jun Cases": 1.42, "Jun PODs": 4, "Jul Cases": 2.17, "Jul PODs": 3, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 2.33, "Sep PODs": 3, "Oct Cases": 0.08, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 2, "New Oct PODs": 1, "Nov Cases": 0.33, "Nov PODs": 2, "New Nov PODs": 2},
-    {"State": "SC", "YTD Cases": 7.08, "YTD PODs": 6, "Apr Cases": 0.50, "Apr PODs": 1, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 1.00, "Jun PODs": 1, "Jul Cases": 1.50, "Jul PODs": 2, "Aug Cases": 1.08, "Aug PODs": 2, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "LA", "YTD Cases": 6.08, "YTD PODs": 10, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.42, "Oct PODs": 4, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 4, "Nov Cases": 5.67, "Nov PODs": 6, "New Nov PODs": 6},
-    {"State": "MN", "YTD Cases": 4.50, "YTD PODs": 4, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 3.00, "Oct PODs": 2, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 2, "Nov Cases": 1.50, "Nov PODs": 4, "New Nov PODs": 2},
-    {"State": "NE", "YTD Cases": 2.25, "YTD PODs": 3, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.25, "Jul PODs": 1, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 2.00, "Nov PODs": 2, "New Nov PODs": 2},
-    {"State": "TN", "YTD Cases": 1.33, "YTD PODs": 1, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 1.33, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0},
-    {"State": "ME", "YTD Cases": 1.25, "YTD PODs": 3, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.25, "Jun PODs": 1, "Jul Cases": 0.17, "Jul PODs": 1, "Aug Cases": 0.17, "Aug PODs": 1, "Sep Cases": 0.17, "Sep PODs": 1, "Oct Cases": 0.08, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 0.42, "Nov PODs": 2, "New Nov PODs": 2},
-    {"State": "OR", "YTD Cases": 0.08, "YTD PODs": 1, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 0.08, "Nov PODs": 1, "New Nov PODs": 1},
+    {"State": "CA", "YTD Cases": 600.25, "YTD PODs": 192, "Apr Cases": 55.58, "Apr PODs": 36, "May Cases": 86.92, "May PODs": 50, "Jun Cases": 55.83, "Jun PODs": 30, "Jul Cases": 53.58, "Jul PODs": 33, "Aug Cases": 46.08, "Aug PODs": 32, "Sep Cases": 53.92, "Sep PODs": 28, "Oct Cases": 83.33, "Oct PODs": 45, "New Aug PODs": 13, "New Sep PODs": 9, "New Oct PODs": 19, "Nov Cases": 59.17, "Nov PODs": 34, "New Nov PODs": 5, "Dec Cases": 0.08, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "NY", "YTD Cases": 318.58, "YTD PODs": 66, "Apr Cases": 19.17, "Apr PODs": 11, "May Cases": 33.75, "May PODs": 15, "Jun Cases": 52.08, "Jun PODs": 12, "Jul Cases": 29.00, "Jul PODs": 13, "Aug Cases": 19.08, "Aug PODs": 13, "Sep Cases": 45.17, "Sep PODs": 13, "Oct Cases": 41.67, "Oct PODs": 18, "New Aug PODs": 7, "New Sep PODs": 4, "New Oct PODs": 9, "Nov Cases": 33.42, "Nov PODs": 17, "New Nov PODs": 4, "Dec Cases": 7.00, "Dec PODs": 5, "New Dec PODs": 1},
+    {"State": "IL", "YTD Cases": 232.17, "YTD PODs": 149, "Apr Cases": 24.42, "Apr PODs": 9, "May Cases": 19.08, "May PODs": 17, "Jun Cases": 29.08, "Jun PODs": 23, "Jul Cases": 39.00, "Jul PODs": 17, "Aug Cases": 10.42, "Aug PODs": 14, "Sep Cases": 14.92, "Sep PODs": 14, "Oct Cases": 22.50, "Oct PODs": 16, "New Aug PODs": 9, "New Sep PODs": 8, "New Oct PODs": 9, "Nov Cases": 17.83, "Nov PODs": 15, "New Nov PODs": 8, "Dec Cases": 5.00, "Dec PODs": 2, "New Dec PODs": 0},
+    {"State": "FL", "YTD Cases": 184.25, "YTD PODs": 96, "Apr Cases": 35.08, "Apr PODs": 11, "May Cases": 10.67, "May PODs": 13, "Jun Cases": 9.50, "Jun PODs": 10, "Jul Cases": 23.17, "Jul PODs": 15, "Aug Cases": 12.08, "Aug PODs": 8, "Sep Cases": 10.58, "Sep PODs": 12, "Oct Cases": 21.33, "Oct PODs": 23, "New Aug PODs": 1, "New Sep PODs": 7, "New Oct PODs": 17, "Nov Cases": 32.08, "Nov PODs": 19, "New Nov PODs": 10, "Dec Cases": 6.50, "Dec PODs": 5, "New Dec PODs": 2},
+    {"State": "NJ", "YTD Cases": 165.00, "YTD PODs": 36, "Apr Cases": 6.25, "Apr PODs": 6, "May Cases": 21.67, "May PODs": 13, "Jun Cases": 15.00, "Jun PODs": 7, "Jul Cases": 25.42, "Jul PODs": 15, "Aug Cases": 13.17, "Aug PODs": 7, "Sep Cases": 12.17, "Sep PODs": 8, "Oct Cases": 25.25, "Oct PODs": 13, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 3, "Nov Cases": 15.08, "Nov PODs": 8, "New Nov PODs": 2, "Dec Cases": 1.00, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "TX", "YTD Cases": 139.00, "YTD PODs": 45, "Apr Cases": 17.75, "Apr PODs": 12, "May Cases": 15.17, "May PODs": 13, "Jun Cases": 14.50, "Jun PODs": 12, "Jul Cases": 9.42, "Jul PODs": 8, "Aug Cases": 8.00, "Aug PODs": 9, "Sep Cases": 14.17, "Sep PODs": 9, "Oct Cases": 23.00, "Oct PODs": 12, "New Aug PODs": 3, "New Sep PODs": 3, "New Oct PODs": 5, "Nov Cases": 14.67, "Nov PODs": 13, "New Nov PODs": 3, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "NV", "YTD Cases": 95.00, "YTD PODs": 12, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 25.00, "May PODs": 3, "Jun Cases": 17.00, "Jun PODs": 2, "Jul Cases": 4.00, "Jul PODs": 3, "Aug Cases": 12.00, "Aug PODs": 2, "Sep Cases": 19.00, "Sep PODs": 4, "Oct Cases": 8.00, "Oct PODs": 4, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 2, "Nov Cases": 3.00, "Nov PODs": 3, "New Nov PODs": 0, "Dec Cases": 1.00, "Dec PODs": 1, "New Dec PODs": 1},
+    {"State": "AZ", "YTD Cases": 80.00, "YTD PODs": 62, "Apr Cases": 10.25, "Apr PODs": 7, "May Cases": 0.58, "May PODs": 5, "Jun Cases": 8.58, "Jun PODs": 9, "Jul Cases": 4.17, "Jul PODs": 4, "Aug Cases": 4.08, "Aug PODs": 4, "Sep Cases": 4.08, "Sep PODs": 4, "Oct Cases": 10.17, "Oct PODs": 7, "New Aug PODs": 1, "New Sep PODs": 2, "New Oct PODs": 4, "Nov Cases": 6.17, "Nov PODs": 8, "New Nov PODs": 2, "Dec Cases": 2.08, "Dec PODs": 3, "New Dec PODs": 1},
+    {"State": "CO", "YTD Cases": 69.75, "YTD PODs": 22, "Apr Cases": 5.00, "Apr PODs": 3, "May Cases": 11.33, "May PODs": 7, "Jun Cases": 9.00, "Jun PODs": 7, "Jul Cases": 9.50, "Jul PODs": 7, "Aug Cases": 5.50, "Aug PODs": 6, "Sep Cases": 6.33, "Sep PODs": 6, "Oct Cases": 7.00, "Oct PODs": 5, "New Aug PODs": 2, "New Sep PODs": 2, "New Oct PODs": 3, "Nov Cases": 10.00, "Nov PODs": 5, "New Nov PODs": 0, "Dec Cases": 0.58, "Dec PODs": 1, "New Dec PODs": 1},
+    {"State": "VA", "YTD Cases": 51.67, "YTD PODs": 16, "Apr Cases": 3.00, "Apr PODs": 2, "May Cases": 8.50, "May PODs": 4, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 7.00, "Aug PODs": 3, "Sep Cases": 6.00, "Sep PODs": 1, "Oct Cases": 17.00, "Oct PODs": 2, "New Aug PODs": 2, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 5.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "MA", "YTD Cases": 45.25, "YTD PODs": 28, "Apr Cases": 5.08, "Apr PODs": 3, "May Cases": 2.33, "May PODs": 5, "Jun Cases": 12.58, "Jun PODs": 12, "Jul Cases": 1.17, "Jul PODs": 3, "Aug Cases": 7.50, "Aug PODs": 9, "Sep Cases": 6.08, "Sep PODs": 4, "Oct Cases": 4.25, "Oct PODs": 4, "New Aug PODs": 4, "New Sep PODs": 1, "New Oct PODs": 2, "Nov Cases": 6.25, "Nov PODs": 4, "New Nov PODs": 1, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "NC", "YTD Cases": 38.08, "YTD PODs": 25, "Apr Cases": 6.33, "Apr PODs": 6, "May Cases": 2.83, "May PODs": 7, "Jun Cases": 1.08, "Jun PODs": 4, "Jul Cases": 4.67, "Jul PODs": 7, "Aug Cases": 4.08, "Aug PODs": 5, "Sep Cases": 5.58, "Sep PODs": 5, "Oct Cases": 5.17, "Oct PODs": 6, "New Aug PODs": 2, "New Sep PODs": 0, "New Oct PODs": 2, "Nov Cases": 7.50, "Nov PODs": 7, "New Nov PODs": 3, "Dec Cases": 0.75, "Dec PODs": 1, "New Dec PODs": 1},
+    {"State": "WA", "YTD Cases": 28.42, "YTD PODs": 17, "Apr Cases": 0.33, "Apr PODs": 4, "May Cases": 4.00, "May PODs": 3, "Jun Cases": 3.00, "Jun PODs": 2, "Jul Cases": 1.08, "Jul PODs": 2, "Aug Cases": 3.42, "Aug PODs": 5, "Sep Cases": 12.25, "Sep PODs": 6, "Oct Cases": 1.08, "Oct PODs": 2, "New Aug PODs": 3, "New Sep PODs": 3, "New Oct PODs": 1, "Nov Cases": 4.00, "Nov PODs": 3, "New Nov PODs": 1, "Dec Cases": -0.75, "Dec PODs": 1, "New Dec PODs": 1},
+    {"State": "OH", "YTD Cases": 24.75, "YTD PODs": 24, "Apr Cases": 1.67, "Apr PODs": 6, "May Cases": 0.67, "May PODs": 3, "Jun Cases": 2.42, "Jun PODs": 4, "Jul Cases": 3.17, "Jul PODs": 4, "Aug Cases": 1.33, "Aug PODs": 3, "Sep Cases": 2.42, "Sep PODs": 3, "Oct Cases": 3.58, "Oct PODs": 5, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 3, "Nov Cases": 3.33, "Nov PODs": 4, "New Nov PODs": 2, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "MD", "YTD Cases": 22.08, "YTD PODs": 11, "Apr Cases": 5.17, "Apr PODs": 3, "May Cases": 1.33, "May PODs": 2, "Jun Cases": 3.08, "Jun PODs": 3, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 1.33, "Aug PODs": 2, "Sep Cases": 2.50, "Sep PODs": 3, "Oct Cases": 3.00, "Oct PODs": 2, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 1.00, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "GA", "YTD Cases": 22.08, "YTD PODs": 10, "Apr Cases": 0.50, "Apr PODs": 1, "May Cases": 2.00, "May PODs": 1, "Jun Cases": 1.00, "Jun PODs": 2, "Jul Cases": 3.00, "Jul PODs": 2, "Aug Cases": 3.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 1, "Oct Cases": 4.50, "Oct PODs": 4, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 3, "Nov Cases": 5.83, "Nov PODs": 4, "New Nov PODs": 1, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "KY", "YTD Cases": 21.42, "YTD PODs": 13, "Apr Cases": 3.00, "Apr PODs": 1, "May Cases": 1.08, "May PODs": 2, "Jun Cases": 3.58, "Jun PODs": 6, "Jul Cases": 3.08, "Jul PODs": 3, "Aug Cases": 1.25, "Aug PODs": 2, "Sep Cases": 1.08, "Sep PODs": 2, "Oct Cases": 2.08, "Oct PODs": 2, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 0, "Nov Cases": 4.00, "Nov PODs": 2, "New Nov PODs": 1, "Dec Cases": 1.25, "Dec PODs": 2, "New Dec PODs": 0},
+    {"State": "MI", "YTD Cases": 20.33, "YTD PODs": 11, "Apr Cases": 4.58, "Apr PODs": 4, "May Cases": 2.67, "May PODs": 3, "Jun Cases": 5.50, "Jun PODs": 5, "Jul Cases": 2.00, "Jul PODs": 2, "Aug Cases": 1.83, "Aug PODs": 3, "Sep Cases": 1.83, "Sep PODs": 3, "Oct Cases": 0.92, "Oct PODs": 2, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 0, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "DE", "YTD Cases": 14.08, "YTD PODs": 5, "Apr Cases": 1.00, "Apr PODs": 1, "May Cases": 1.00, "May PODs": 1, "Jun Cases": 1.00, "Jun PODs": 1, "Jul Cases": 5.00, "Jul PODs": 3, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 2.00, "Oct PODs": 2, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "MO", "YTD Cases": 9.33, "YTD PODs": 7, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 3.33, "Jul PODs": 3, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 2.00, "Oct PODs": 1, "New Aug PODs": 1, "New Sep PODs": 2, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "CT", "YTD Cases": 9.00, "YTD PODs": 6, "Apr Cases": 2.00, "Apr PODs": 2, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 2.00, "Jul PODs": 2, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 0, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0, "Dec Cases": 1.00, "Dec PODs": 1, "New Dec PODs": 1},
+    {"State": "NM", "YTD Cases": 8.92, "YTD PODs": 11, "Apr Cases": 1.17, "Apr PODs": 2, "May Cases": 1.25, "May PODs": 2, "Jun Cases": 1.00, "Jun PODs": 1, "Jul Cases": 1.58, "Jul PODs": 3, "Aug Cases": 2.58, "Aug PODs": 4, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 3, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "DC", "YTD Cases": 8.92, "YTD PODs": 9, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 3.08, "May PODs": 2, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.08, "Sep PODs": 2, "Oct Cases": 0.08, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 1.25, "Nov PODs": 2, "New Nov PODs": 2, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "IN", "YTD Cases": 7.58, "YTD PODs": 12, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 1.25, "May PODs": 3, "Jun Cases": 1.42, "Jun PODs": 4, "Jul Cases": 2.17, "Jul PODs": 3, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 2.33, "Sep PODs": 3, "Oct Cases": 0.08, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 2, "New Oct PODs": 1, "Nov Cases": 0.33, "Nov PODs": 2, "New Nov PODs": 2, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "SC", "YTD Cases": 7.08, "YTD PODs": 6, "Apr Cases": 0.50, "Apr PODs": 1, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 1.00, "Jun PODs": 1, "Jul Cases": 1.50, "Jul PODs": 2, "Aug Cases": 1.08, "Aug PODs": 2, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "LA", "YTD Cases": 6.17, "YTD PODs": 11, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.42, "Oct PODs": 4, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 4, "Nov Cases": 5.67, "Nov PODs": 6, "New Nov PODs": 6, "Dec Cases": 0.08, "Dec PODs": 1, "New Dec PODs": 1},
+    {"State": "MN", "YTD Cases": 5.67, "YTD PODs": 4, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 3.00, "Oct PODs": 2, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 2, "Nov Cases": 1.50, "Nov PODs": 4, "New Nov PODs": 2, "Dec Cases": 1.17, "Dec PODs": 2, "New Dec PODs": 0},
+    {"State": "NE", "YTD Cases": 2.25, "YTD PODs": 3, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.25, "Jul PODs": 1, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 2.00, "Nov PODs": 2, "New Nov PODs": 2, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "TN", "YTD Cases": 1.33, "YTD PODs": 1, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 1.33, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "ME", "YTD Cases": 1.25, "YTD PODs": 3, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.25, "Jun PODs": 1, "Jul Cases": 0.17, "Jul PODs": 1, "Aug Cases": 0.17, "Aug PODs": 1, "Sep Cases": 0.17, "Sep PODs": 1, "Oct Cases": 0.08, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 0.42, "Nov PODs": 2, "New Nov PODs": 2, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "OR", "YTD Cases": 0.08, "YTD PODs": 1, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 0.08, "Nov PODs": 1, "New Nov PODs": 1, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
 ])
 
 # OFF-PREMISE state data (from latest depletion tab, tight scrub applied)
 off_states = pd.DataFrame([
-    {"State": "CA", "YTD Cases": 1275.92, "YTD PODs": 274, "Apr Cases": 88.92, "Apr PODs": 48, "May Cases": 82.33, "May PODs": 48, "Jun Cases": 108.33, "Jun PODs": 55, "Jul Cases": 116.25, "Jul PODs": 67, "Aug Cases": 84.17, "Aug PODs": 61, "Sep Cases": 110.58, "Sep PODs": 57, "Oct Cases": 162.42, "Oct PODs": 75, "New Aug PODs": 5, "New Sep PODs": 1, "New Oct PODs": 4, "Nov Cases": 158.42, "Nov PODs": 83, "New Nov PODs": 4},
-    {"State": "NY", "YTD Cases": 533.83, "YTD PODs": 132, "Apr Cases": 28.17, "Apr PODs": 17, "May Cases": 26.17, "May PODs": 17, "Jun Cases": 50.08, "Jun PODs": 34, "Jul Cases": 62.75, "Jul PODs": 37, "Aug Cases": 47.17, "Aug PODs": 28, "Sep Cases": 89.33, "Sep PODs": 30, "Oct Cases": 52.83, "Oct PODs": 29, "New Aug PODs": 8, "New Sep PODs": 8, "New Oct PODs": 7, "Nov Cases": 49.00, "Nov PODs": 31, "New Nov PODs": 3},
-    {"State": "NJ", "YTD Cases": 448.25, "YTD PODs": 97, "Apr Cases": 17.50, "Apr PODs": 10, "May Cases": 23.08, "May PODs": 20, "Jun Cases": 42.58, "Jun PODs": 30, "Jul Cases": 47.33, "Jul PODs": 26, "Aug Cases": 26.75, "Aug PODs": 20, "Sep Cases": 30.25, "Sep PODs": 25, "Oct Cases": 29.58, "Oct PODs": 20, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 4, "Nov Cases": 35.83, "Nov PODs": 28, "New Nov PODs": 2},
-    {"State": "FL", "YTD Cases": 374.17, "YTD PODs": 100, "Apr Cases": 26.42, "Apr PODs": 19, "May Cases": 80.92, "May PODs": 31, "Jun Cases": 22.08, "Jun PODs": 21, "Jul Cases": 31.83, "Jul PODs": 26, "Aug Cases": 25.08, "Aug PODs": 20, "Sep Cases": 25.75, "Sep PODs": 14, "Oct Cases": 23.75, "Oct PODs": 28, "New Aug PODs": 3, "New Sep PODs": 1, "New Oct PODs": 14, "Nov Cases": 23.83, "Nov PODs": 26, "New Nov PODs": 8},
-    {"State": "IL", "YTD Cases": 360.08, "YTD PODs": 114, "Apr Cases": 24.33, "Apr PODs": 24, "May Cases": 31.00, "May PODs": 28, "Jun Cases": 24.67, "Jun PODs": 22, "Jul Cases": 71.25, "Jul PODs": 36, "Aug Cases": 20.00, "Aug PODs": 18, "Sep Cases": 29.50, "Sep PODs": 31, "Oct Cases": 18.25, "Oct PODs": 20, "New Aug PODs": 2, "New Sep PODs": 7, "New Oct PODs": 2, "Nov Cases": 33.00, "Nov PODs": 22, "New Nov PODs": 0},
-    {"State": "NC", "YTD Cases": 335.33, "YTD PODs": 279, "Apr Cases": 9.25, "Apr PODs": 34, "May Cases": 44.42, "May PODs": 83, "Jun Cases": 46.17, "Jun PODs": 95, "Jul Cases": 45.25, "Jul PODs": 71, "Aug Cases": 39.75, "Aug PODs": 63, "Sep Cases": 43.25, "Sep PODs": 55, "Oct Cases": 32.00, "Oct PODs": 55, "New Aug PODs": 17, "New Sep PODs": 14, "New Oct PODs": 10, "Nov Cases": 40.08, "Nov PODs": 42, "New Nov PODs": 3},
-    {"State": "TX", "YTD Cases": 215.00, "YTD PODs": 45, "Apr Cases": 12.58, "Apr PODs": 14, "May Cases": 17.67, "May PODs": 20, "Jun Cases": 24.50, "Jun PODs": 20, "Jul Cases": 36.25, "Jul PODs": 21, "Aug Cases": 10.17, "Aug PODs": 9, "Sep Cases": 28.17, "Sep PODs": 11, "Oct Cases": 34.00, "Oct PODs": 16, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 2, "Nov Cases": 22.42, "Nov PODs": 17, "New Nov PODs": 1},
-    {"State": "VA", "YTD Cases": 168.67, "YTD PODs": 171, "Apr Cases": 5.50, "Apr PODs": 9, "May Cases": 15.33, "May PODs": 25, "Jun Cases": 13.25, "Jun PODs": 23, "Jul Cases": 1.50, "Jul PODs": 3, "Aug Cases": 22.50, "Aug PODs": 33, "Sep Cases": 12.00, "Sep PODs": 15, "Oct Cases": 34.25, "Oct PODs": 30, "New Aug PODs": 11, "New Sep PODs": 15, "New Oct PODs": 28, "Nov Cases": 14.25, "Nov PODs": 20, "New Nov PODs": 17},
-    {"State": "SC", "YTD Cases": 151.08, "YTD PODs": 90, "Apr Cases": 5.25, "Apr PODs": 6, "May Cases": 26.00, "May PODs": 40, "Jun Cases": 30.42, "Jun PODs": 28, "Jul Cases": 9.42, "Jul PODs": 18, "Aug Cases": 8.67, "Aug PODs": 12, "Sep Cases": 20.67, "Sep PODs": 13, "Oct Cases": 22.83, "Oct PODs": 16, "New Aug PODs": 2, "New Sep PODs": 3, "New Oct PODs": 9, "Nov Cases": 19.50, "Nov PODs": 13, "New Nov PODs": 1},
-    {"State": "MA", "YTD Cases": 120.50, "YTD PODs": 34, "Apr Cases": 7.00, "Apr PODs": 6, "May Cases": 19.08, "May PODs": 18, "Jun Cases": 27.08, "Jun PODs": 12, "Jul Cases": 22.08, "Jul PODs": 10, "Aug Cases": 15.17, "Aug PODs": 8, "Sep Cases": 11.92, "Sep PODs": 5, "Oct Cases": 8.00, "Oct PODs": 3, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 10.17, "Nov PODs": 5, "New Nov PODs": 2},
-    {"State": "CT", "YTD Cases": 80.42, "YTD PODs": 40, "Apr Cases": 8.17, "Apr PODs": 8, "May Cases": 6.00, "May PODs": 5, "Jun Cases": 6.75, "Jun PODs": 8, "Jul Cases": 8.42, "Jul PODs": 8, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 9.00, "Sep PODs": 6, "Oct Cases": 3.00, "Oct PODs": 3, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 0, "Nov Cases": 4.25, "Nov PODs": 5, "New Nov PODs": 1},
-    {"State": "MI", "YTD Cases": 76.75, "YTD PODs": 38, "Apr Cases": 21.92, "Apr PODs": 25, "May Cases": 3.50, "May PODs": 5, "Jun Cases": 7.00, "Jun PODs": 8, "Jul Cases": 8.92, "Jul PODs": 10, "Aug Cases": 12.92, "Aug PODs": 12, "Sep Cases": 8.17, "Sep PODs": 9, "Oct Cases": 8.25, "Oct PODs": 8, "New Aug PODs": 2, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0},
-    {"State": "WA", "YTD Cases": 55.25, "YTD PODs": 26, "Apr Cases": 0.08, "Apr PODs": 1, "May Cases": 6.00, "May PODs": 3, "Jun Cases": 6.17, "Jun PODs": 4, "Jul Cases": 1.00, "Jul PODs": 1, "Aug Cases": 4.25, "Aug PODs": 5, "Sep Cases": 28.42, "Sep PODs": 23, "Oct Cases": 5.00, "Oct PODs": 4, "New Aug PODs": 3, "New Sep PODs": 15, "New Oct PODs": 1, "Nov Cases": 4.33, "Nov PODs": 5, "New Nov PODs": 1},
-    {"State": "OH", "YTD Cases": 50.08, "YTD PODs": 25, "Apr Cases": 4.25, "Apr PODs": 6, "May Cases": 3.08, "May PODs": 6, "Jun Cases": 6.42, "Jun PODs": 5, "Jul Cases": 4.50, "Jul PODs": 8, "Aug Cases": 1.58, "Aug PODs": 2, "Sep Cases": 5.17, "Sep PODs": 9, "Oct Cases": 2.58, "Oct PODs": 3, "New Aug PODs": 0, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 6.58, "Nov PODs": 9, "New Nov PODs": 0},
-    {"State": "CO", "YTD Cases": 48.67, "YTD PODs": 37, "Apr Cases": 2.42, "Apr PODs": 5, "May Cases": 4.42, "May PODs": 8, "Jun Cases": 6.08, "Jun PODs": 10, "Jul Cases": 11.08, "Jul PODs": 15, "Aug Cases": 9.08, "Aug PODs": 6, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 4.33, "Oct PODs": 7, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 2, "Nov Cases": 4.08, "Nov PODs": 4, "New Nov PODs": 1},
-    {"State": "KY", "YTD Cases": 44.25, "YTD PODs": 6, "Apr Cases": 1.00, "Apr PODs": 1, "May Cases": 6.00, "May PODs": 4, "Jun Cases": 17.00, "Jun PODs": 3, "Jul Cases": 6.00, "Jul PODs": 4, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 7.25, "Nov PODs": 4, "New Nov PODs": 1},
-    {"State": "MD", "YTD Cases": 38.00, "YTD PODs": 20, "Apr Cases": 4.00, "Apr PODs": 4, "May Cases": 3.00, "May PODs": 3, "Jun Cases": 2.00, "Jun PODs": 2, "Jul Cases": 3.00, "Jul PODs": 4, "Aug Cases": 3.00, "Aug PODs": 3, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 4.00, "Oct PODs": 4, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 3.00, "Nov PODs": 3, "New Nov PODs": 0},
-    {"State": "AZ", "YTD Cases": 36.42, "YTD PODs": 9, "Apr Cases": 0.25, "Apr PODs": 1, "May Cases": 2.00, "May PODs": 2, "Jun Cases": 5.00, "Jun PODs": 2, "Jul Cases": 2.50, "Jul PODs": 3, "Aug Cases": 6.00, "Aug PODs": 4, "Sep Cases": 3.25, "Sep PODs": 4, "Oct Cases": 8.00, "Oct PODs": 3, "New Aug PODs": 1, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 8.17, "Nov PODs": 5, "New Nov PODs": 0},
-    {"State": "DE", "YTD Cases": 31.00, "YTD PODs": 16, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 1.00, "May PODs": 1, "Jun Cases": 5.00, "Jun PODs": 2, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 2.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "GA", "YTD Cases": 25.50, "YTD PODs": 21, "Apr Cases": 7.00, "Apr PODs": 2, "May Cases": 1.25, "May PODs": 2, "Jun Cases": 3.00, "Jun PODs": 2, "Jul Cases": 1.00, "Jul PODs": 1, "Aug Cases": 2.00, "Aug PODs": 2, "Sep Cases": 2.42, "Sep PODs": 5, "Oct Cases": 1.67, "Oct PODs": 5, "New Aug PODs": 0, "New Sep PODs": 4, "New Oct PODs": 4, "Nov Cases": 3.67, "Nov PODs": 5, "New Nov PODs": 3},
-    {"State": "MN", "YTD Cases": 17.67, "YTD PODs": 13, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 4.33, "Jul PODs": 5, "Aug Cases": 3.50, "Aug PODs": 3, "Sep Cases": 3.50, "Sep PODs": 6, "Oct Cases": 3.08, "Oct PODs": 4, "New Aug PODs": 3, "New Sep PODs": 3, "New Oct PODs": 2, "Nov Cases": 3.25, "Nov PODs": 5, "New Nov PODs": 0},
-    {"State": "DC", "YTD Cases": 15.00, "YTD PODs": 6, "Apr Cases": 4.00, "Apr PODs": 3, "May Cases": 2.00, "May PODs": 2, "Jun Cases": 2.00, "Jun PODs": 2, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 3.00, "Oct PODs": 3, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "LA", "YTD Cases": 14.33, "YTD PODs": 14, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 8.00, "Sep PODs": 8, "Oct Cases": 4.33, "Oct PODs": 6, "New Aug PODs": 0, "New Sep PODs": 8, "New Oct PODs": 6, "Nov Cases": 2.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "NM", "YTD Cases": 13.33, "YTD PODs": 13, "Apr Cases": 0.25, "Apr PODs": 3, "May Cases": 0.17, "May PODs": 1, "Jun Cases": 3.83, "Jun PODs": 5, "Jul Cases": 4.58, "Jul PODs": 4, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.33, "Sep PODs": 3, "Oct Cases": 0.50, "Oct PODs": 1, "New Aug PODs": 1, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 0.25, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "NV", "YTD Cases": 13.00, "YTD PODs": 4, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 2.00, "May PODs": 2, "Jun Cases": 2.00, "Jun PODs": 2, "Jul Cases": 2.00, "Jul PODs": 2, "Aug Cases": 4.00, "Aug PODs": 3, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "IN", "YTD Cases": 12.08, "YTD PODs": 11, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 2.33, "May PODs": 4, "Jun Cases": 0.17, "Jun PODs": 2, "Jul Cases": 5.00, "Jul PODs": 2, "Aug Cases": 1.58, "Aug PODs": 5, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 4, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "MO", "YTD Cases": 9.42, "YTD PODs": 5, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 1.00, "May PODs": 1, "Jun Cases": 1.00, "Jun PODs": 1, "Jul Cases": 1.00, "Jul PODs": 1, "Aug Cases": 2.25, "Aug PODs": 3, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 1.17, "Oct PODs": 2, "New Aug PODs": 3, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0},
-    {"State": "ME", "YTD Cases": 3.67, "YTD PODs": 5, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 1.00, "May PODs": 1, "Jun Cases": 0.58, "Jun PODs": 1, "Jul Cases": 0.25, "Jul PODs": 1, "Aug Cases": 0.33, "Aug PODs": 1, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 0.42, "Oct PODs": 2, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 2, "Nov Cases": 0.08, "Nov PODs": 1, "New Nov PODs": 1},
-    {"State": "NE", "YTD Cases": 3.00, "YTD PODs": 7, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.50, "Jul PODs": 1, "Aug Cases": 0.08, "Aug PODs": 1, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 1.17, "Oct PODs": 3, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 3, "Nov Cases": 1.25, "Nov PODs": 3, "New Nov PODs": 2},
-    {"State": "TN", "YTD Cases": 1.00, "YTD PODs": 1, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 1},
-    {"State": "ID", "YTD Cases": 0.58, "YTD PODs": 1, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 0.58, "Nov PODs": 1, "New Nov PODs": 1},
+    {"State": "CA", "YTD Cases": 1301.33, "YTD PODs": 274, "Apr Cases": 88.92, "Apr PODs": 48, "May Cases": 82.33, "May PODs": 48, "Jun Cases": 108.33, "Jun PODs": 55, "Jul Cases": 116.25, "Jul PODs": 67, "Aug Cases": 84.17, "Aug PODs": 61, "Sep Cases": 110.58, "Sep PODs": 57, "Oct Cases": 162.42, "Oct PODs": 75, "New Aug PODs": 5, "New Sep PODs": 1, "New Oct PODs": 4, "Nov Cases": 175.50, "Nov PODs": 88, "New Nov PODs": 4, "Dec Cases": 8.33, "Dec PODs": 10, "New Dec PODs": 0},
+    {"State": "NY", "YTD Cases": 557.83, "YTD PODs": 133, "Apr Cases": 28.17, "Apr PODs": 17, "May Cases": 26.17, "May PODs": 17, "Jun Cases": 50.08, "Jun PODs": 34, "Jul Cases": 62.75, "Jul PODs": 37, "Aug Cases": 47.17, "Aug PODs": 28, "Sep Cases": 89.33, "Sep PODs": 30, "Oct Cases": 52.83, "Oct PODs": 29, "New Aug PODs": 8, "New Sep PODs": 8, "New Oct PODs": 7, "Nov Cases": 50.00, "Nov PODs": 31, "New Nov PODs": 3, "Dec Cases": 23.00, "Dec PODs": 14, "New Dec PODs": 1},
+    {"State": "NJ", "YTD Cases": 457.58, "YTD PODs": 97, "Apr Cases": 17.50, "Apr PODs": 10, "May Cases": 23.08, "May PODs": 20, "Jun Cases": 42.58, "Jun PODs": 30, "Jul Cases": 47.33, "Jul PODs": 26, "Aug Cases": 26.75, "Aug PODs": 20, "Sep Cases": 30.25, "Sep PODs": 25, "Oct Cases": 29.58, "Oct PODs": 20, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 4, "Nov Cases": 42.08, "Nov PODs": 30, "New Nov PODs": 2, "Dec Cases": 3.08, "Dec PODs": 4, "New Dec PODs": 0},
+    {"State": "FL", "YTD Cases": 381.83, "YTD PODs": 101, "Apr Cases": 26.42, "Apr PODs": 19, "May Cases": 80.92, "May PODs": 31, "Jun Cases": 22.08, "Jun PODs": 21, "Jul Cases": 31.83, "Jul PODs": 26, "Aug Cases": 25.08, "Aug PODs": 20, "Sep Cases": 25.75, "Sep PODs": 14, "Oct Cases": 23.75, "Oct PODs": 28, "New Aug PODs": 3, "New Sep PODs": 1, "New Oct PODs": 14, "Nov Cases": 23.83, "Nov PODs": 26, "New Nov PODs": 8, "Dec Cases": 7.67, "Dec PODs": 9, "New Dec PODs": 1},
+    {"State": "IL", "YTD Cases": 379.08, "YTD PODs": 115, "Apr Cases": 24.33, "Apr PODs": 24, "May Cases": 31.00, "May PODs": 28, "Jun Cases": 24.67, "Jun PODs": 22, "Jul Cases": 71.25, "Jul PODs": 36, "Aug Cases": 20.00, "Aug PODs": 18, "Sep Cases": 29.50, "Sep PODs": 31, "Oct Cases": 18.25, "Oct PODs": 20, "New Aug PODs": 2, "New Sep PODs": 7, "New Oct PODs": 2, "Nov Cases": 33.00, "Nov PODs": 22, "New Nov PODs": 0, "Dec Cases": 19.00, "Dec PODs": 17, "New Dec PODs": 1},
+    {"State": "NC", "YTD Cases": 342.00, "YTD PODs": 279, "Apr Cases": 9.25, "Apr PODs": 34, "May Cases": 44.42, "May PODs": 83, "Jun Cases": 46.17, "Jun PODs": 95, "Jul Cases": 45.25, "Jul PODs": 71, "Aug Cases": 39.75, "Aug PODs": 63, "Sep Cases": 43.25, "Sep PODs": 55, "Oct Cases": 32.00, "Oct PODs": 55, "New Aug PODs": 17, "New Sep PODs": 14, "New Oct PODs": 10, "Nov Cases": 42.08, "Nov PODs": 46, "New Nov PODs": 3, "Dec Cases": 4.67, "Dec PODs": 9, "New Dec PODs": 0},
+    {"State": "TX", "YTD Cases": 218.33, "YTD PODs": 45, "Apr Cases": 12.58, "Apr PODs": 14, "May Cases": 17.67, "May PODs": 20, "Jun Cases": 24.50, "Jun PODs": 20, "Jul Cases": 36.25, "Jul PODs": 21, "Aug Cases": 10.17, "Aug PODs": 9, "Sep Cases": 28.17, "Sep PODs": 11, "Oct Cases": 34.00, "Oct PODs": 16, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 2, "Nov Cases": 24.58, "Nov PODs": 20, "New Nov PODs": 1, "Dec Cases": 1.17, "Dec PODs": 2, "New Dec PODs": 0},
+    {"State": "VA", "YTD Cases": 170.67, "YTD PODs": 174, "Apr Cases": 5.50, "Apr PODs": 9, "May Cases": 15.33, "May PODs": 25, "Jun Cases": 13.25, "Jun PODs": 23, "Jul Cases": 1.50, "Jul PODs": 3, "Aug Cases": 22.50, "Aug PODs": 33, "Sep Cases": 12.00, "Sep PODs": 15, "Oct Cases": 34.25, "Oct PODs": 30, "New Aug PODs": 11, "New Sep PODs": 15, "New Oct PODs": 28, "Nov Cases": 14.25, "Nov PODs": 20, "New Nov PODs": 17, "Dec Cases": 2.00, "Dec PODs": 4, "New Dec PODs": 3},
+    {"State": "SC", "YTD Cases": 155.33, "YTD PODs": 91, "Apr Cases": 5.25, "Apr PODs": 6, "May Cases": 26.00, "May PODs": 40, "Jun Cases": 30.42, "Jun PODs": 28, "Jul Cases": 9.42, "Jul PODs": 18, "Aug Cases": 8.67, "Aug PODs": 12, "Sep Cases": 20.67, "Sep PODs": 13, "Oct Cases": 22.83, "Oct PODs": 16, "New Aug PODs": 2, "New Sep PODs": 3, "New Oct PODs": 9, "Nov Cases": 19.50, "Nov PODs": 13, "New Nov PODs": 1, "Dec Cases": 4.25, "Dec PODs": 4, "New Dec PODs": 1},
+    {"State": "MA", "YTD Cases": 130.83, "YTD PODs": 35, "Apr Cases": 7.00, "Apr PODs": 6, "May Cases": 19.08, "May PODs": 18, "Jun Cases": 27.08, "Jun PODs": 12, "Jul Cases": 22.08, "Jul PODs": 10, "Aug Cases": 15.17, "Aug PODs": 8, "Sep Cases": 11.92, "Sep PODs": 5, "Oct Cases": 8.00, "Oct PODs": 3, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 16.33, "Nov PODs": 7, "New Nov PODs": 2, "Dec Cases": 4.17, "Dec PODs": 3, "New Dec PODs": 1},
+    {"State": "CT", "YTD Cases": 81.42, "YTD PODs": 41, "Apr Cases": 8.17, "Apr PODs": 8, "May Cases": 6.00, "May PODs": 5, "Jun Cases": 6.75, "Jun PODs": 8, "Jul Cases": 8.42, "Jul PODs": 8, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 9.00, "Sep PODs": 6, "Oct Cases": 3.00, "Oct PODs": 3, "New Aug PODs": 1, "New Sep PODs": 1, "New Oct PODs": 0, "Nov Cases": 5.25, "Nov PODs": 6, "New Nov PODs": 2, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "MI", "YTD Cases": 76.75, "YTD PODs": 38, "Apr Cases": 21.92, "Apr PODs": 25, "May Cases": 3.50, "May PODs": 5, "Jun Cases": 7.00, "Jun PODs": 8, "Jul Cases": 8.92, "Jul PODs": 10, "Aug Cases": 12.92, "Aug PODs": 12, "Sep Cases": 8.17, "Sep PODs": 9, "Oct Cases": 8.25, "Oct PODs": 8, "New Aug PODs": 2, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 0.00, "Nov PODs": 0, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "WA", "YTD Cases": 58.25, "YTD PODs": 26, "Apr Cases": 0.08, "Apr PODs": 1, "May Cases": 6.00, "May PODs": 3, "Jun Cases": 6.17, "Jun PODs": 4, "Jul Cases": 1.00, "Jul PODs": 1, "Aug Cases": 4.25, "Aug PODs": 5, "Sep Cases": 28.42, "Sep PODs": 23, "Oct Cases": 5.00, "Oct PODs": 4, "New Aug PODs": 3, "New Sep PODs": 15, "New Oct PODs": 1, "Nov Cases": 4.33, "Nov PODs": 5, "New Nov PODs": 1, "Dec Cases": 3.00, "Dec PODs": 3, "New Dec PODs": 0},
+    {"State": "OH", "YTD Cases": 51.00, "YTD PODs": 25, "Apr Cases": 4.25, "Apr PODs": 6, "May Cases": 3.08, "May PODs": 6, "Jun Cases": 6.42, "Jun PODs": 5, "Jul Cases": 4.50, "Jul PODs": 8, "Aug Cases": 1.58, "Aug PODs": 2, "Sep Cases": 5.17, "Sep PODs": 9, "Oct Cases": 2.58, "Oct PODs": 3, "New Aug PODs": 0, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 6.83, "Nov PODs": 9, "New Nov PODs": 0, "Dec Cases": 0.67, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "CO", "YTD Cases": 50.67, "YTD PODs": 37, "Apr Cases": 2.42, "Apr PODs": 5, "May Cases": 4.42, "May PODs": 8, "Jun Cases": 6.08, "Jun PODs": 10, "Jul Cases": 11.08, "Jul PODs": 15, "Aug Cases": 9.08, "Aug PODs": 6, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 4.33, "Oct PODs": 7, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 2, "Nov Cases": 4.08, "Nov PODs": 4, "New Nov PODs": 1, "Dec Cases": 2.00, "Dec PODs": 2, "New Dec PODs": 0},
+    {"State": "KY", "YTD Cases": 46.25, "YTD PODs": 6, "Apr Cases": 1.00, "Apr PODs": 1, "May Cases": 6.00, "May PODs": 4, "Jun Cases": 17.00, "Jun PODs": 3, "Jul Cases": 6.00, "Jul PODs": 4, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 8.25, "Nov PODs": 5, "New Nov PODs": 1, "Dec Cases": 1.00, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "MD", "YTD Cases": 41.00, "YTD PODs": 20, "Apr Cases": 4.00, "Apr PODs": 4, "May Cases": 3.00, "May PODs": 3, "Jun Cases": 2.00, "Jun PODs": 2, "Jul Cases": 3.00, "Jul PODs": 4, "Aug Cases": 3.00, "Aug PODs": 3, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 4.00, "Oct PODs": 4, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 5.00, "Nov PODs": 5, "New Nov PODs": 0, "Dec Cases": 1.00, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "AZ", "YTD Cases": 39.08, "YTD PODs": 11, "Apr Cases": 0.25, "Apr PODs": 1, "May Cases": 2.00, "May PODs": 2, "Jun Cases": 5.00, "Jun PODs": 2, "Jul Cases": 2.50, "Jul PODs": 3, "Aug Cases": 6.00, "Aug PODs": 4, "Sep Cases": 3.25, "Sep PODs": 4, "Oct Cases": 8.00, "Oct PODs": 3, "New Aug PODs": 1, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 10.17, "Nov PODs": 6, "New Nov PODs": 0, "Dec Cases": 0.67, "Dec PODs": 2, "New Dec PODs": 2},
+    {"State": "DE", "YTD Cases": 33.00, "YTD PODs": 16, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 1.00, "May PODs": 1, "Jun Cases": 5.00, "Jun PODs": 2, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 4.00, "Nov PODs": 2, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "GA", "YTD Cases": 26.00, "YTD PODs": 22, "Apr Cases": 7.00, "Apr PODs": 2, "May Cases": 1.25, "May PODs": 2, "Jun Cases": 3.00, "Jun PODs": 2, "Jul Cases": 1.00, "Jul PODs": 1, "Aug Cases": 2.00, "Aug PODs": 2, "Sep Cases": 2.42, "Sep PODs": 5, "Oct Cases": 1.67, "Oct PODs": 5, "New Aug PODs": 0, "New Sep PODs": 4, "New Oct PODs": 4, "Nov Cases": 4.17, "Nov PODs": 7, "New Nov PODs": 4, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "DC", "YTD Cases": 21.00, "YTD PODs": 7, "Apr Cases": 4.00, "Apr PODs": 3, "May Cases": 2.00, "May PODs": 2, "Jun Cases": 2.00, "Jun PODs": 2, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 3.00, "Oct PODs": 3, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 6.00, "Dec PODs": 2, "New Dec PODs": 1},
+    {"State": "MN", "YTD Cases": 20.67, "YTD PODs": 13, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 4.33, "Jul PODs": 5, "Aug Cases": 3.50, "Aug PODs": 3, "Sep Cases": 3.50, "Sep PODs": 6, "Oct Cases": 3.08, "Oct PODs": 4, "New Aug PODs": 3, "New Sep PODs": 3, "New Oct PODs": 2, "Nov Cases": 3.25, "Nov PODs": 5, "New Nov PODs": 0, "Dec Cases": 3.00, "Dec PODs": 3, "New Dec PODs": 0},
+    {"State": "LA", "YTD Cases": 14.33, "YTD PODs": 14, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 8.00, "Sep PODs": 8, "Oct Cases": 4.33, "Oct PODs": 6, "New Aug PODs": 0, "New Sep PODs": 8, "New Oct PODs": 6, "Nov Cases": 2.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "NV", "YTD Cases": 14.00, "YTD PODs": 4, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 2.00, "May PODs": 2, "Jun Cases": 2.00, "Jun PODs": 2, "Jul Cases": 2.00, "Jul PODs": 2, "Aug Cases": 4.00, "Aug PODs": 3, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 1.00, "Oct PODs": 1, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 1.00, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "NM", "YTD Cases": 13.58, "YTD PODs": 13, "Apr Cases": 0.25, "Apr PODs": 3, "May Cases": 0.17, "May PODs": 1, "Jun Cases": 3.83, "Jun PODs": 5, "Jul Cases": 4.58, "Jul PODs": 4, "Aug Cases": 1.00, "Aug PODs": 1, "Sep Cases": 2.33, "Sep PODs": 3, "Oct Cases": 0.50, "Oct PODs": 1, "New Aug PODs": 1, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 0.25, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 0.25, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "IN", "YTD Cases": 12.33, "YTD PODs": 11, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 2.33, "May PODs": 4, "Jun Cases": 0.17, "Jun PODs": 2, "Jul Cases": 5.00, "Jul PODs": 2, "Aug Cases": 1.58, "Aug PODs": 5, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 4, "New Sep PODs": 2, "New Oct PODs": 0, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 0.25, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "MO", "YTD Cases": 9.42, "YTD PODs": 5, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 1.00, "May PODs": 1, "Jun Cases": 1.00, "Jun PODs": 1, "Jul Cases": 1.00, "Jul PODs": 1, "Aug Cases": 2.25, "Aug PODs": 3, "Sep Cases": 2.00, "Sep PODs": 2, "Oct Cases": 1.17, "Oct PODs": 2, "New Aug PODs": 3, "New Sep PODs": 0, "New Oct PODs": 1, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 0, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "ME", "YTD Cases": 3.67, "YTD PODs": 5, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 1.00, "May PODs": 1, "Jun Cases": 0.58, "Jun PODs": 1, "Jul Cases": 0.25, "Jul PODs": 1, "Aug Cases": 0.33, "Aug PODs": 1, "Sep Cases": 1.00, "Sep PODs": 1, "Oct Cases": 0.42, "Oct PODs": 2, "New Aug PODs": 0, "New Sep PODs": 1, "New Oct PODs": 2, "Nov Cases": 0.08, "Nov PODs": 1, "New Nov PODs": 1, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "NE", "YTD Cases": 3.00, "YTD PODs": 7, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.50, "Jul PODs": 1, "Aug Cases": 0.08, "Aug PODs": 1, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 1.17, "Oct PODs": 3, "New Aug PODs": 1, "New Sep PODs": 0, "New Oct PODs": 3, "Nov Cases": 1.25, "Nov PODs": 3, "New Nov PODs": 2, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
+    {"State": "TN", "YTD Cases": 2.00, "YTD PODs": 1, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 1.00, "Nov PODs": 1, "New Nov PODs": 1, "Dec Cases": 1.00, "Dec PODs": 1, "New Dec PODs": 0},
+    {"State": "ID", "YTD Cases": 0.58, "YTD PODs": 1, "Apr Cases": 0.00, "Apr PODs": 0, "May Cases": 0.00, "May PODs": 0, "Jun Cases": 0.00, "Jun PODs": 0, "Jul Cases": 0.00, "Jul PODs": 0, "Aug Cases": 0.00, "Aug PODs": 0, "Sep Cases": 0.00, "Sep PODs": 0, "Oct Cases": 0.00, "Oct PODs": 0, "New Aug PODs": 0, "New Sep PODs": 0, "New Oct PODs": 0, "Nov Cases": 0.58, "Nov PODs": 1, "New Nov PODs": 1, "Dec Cases": 0.00, "Dec PODs": 0, "New Dec PODs": 0},
 ])
 
 # Add change vs last month (Sep vs Aug) to state data
@@ -771,51 +775,39 @@ top_restaurants_bars = pd.DataFrame([
     {"Rank": 15, "Restaurant": "Eataly - 1st Flr", "City": "Boston", "State": "MA", "Chain": "EATALY", "Channel": "Bar/Tavern", "YTD Cases": 14.00, "Apr": 4.00, "May": 1.00, "Jun": 5.00, "Jul": 0, "Aug": 2.00, "Sep": 2.00, "Oct": 0},
 ])
 
-# NEW PODs added this past week (week ending 11/30/2026)
+# NEW PODs added this past week (week ending 12/04/2026)
 new_pods_week = pd.DataFrame([
-    # ON-PREMISE (9 new)
-    {"Account": "Italy Pavilion", "City": "Lake Buena Vista", "State": "FL", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 16},
-    {"Account": "White Oak Tavern", "City": "New York", "State": "NY", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 3},
-    {"Account": "Dicristinas", "City": "Covington", "State": "LA", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 2},
-    {"Account": "Rats Rest/Grounds For Sculptur", "City": "Hamilton", "State": "NJ", "Premise": "On", "Chain": "(indep)", "Channel": "Other On Premise", "Cases": 2},
-    {"Account": "Standard Miami (The)", "City": "Miami Beach", "State": "FL", "Premise": "On", "Chain": "Standard Hotel", "Channel": "Restaurant", "Cases": 2},
-    {"Account": "Elk St. Tavern", "City": "Bellingham", "State": "WA", "Premise": "On", "Chain": "(indep)", "Channel": "Bar/Tavern", "Cases": 1},
-    {"Account": "Farm", "City": "Candler", "State": "NC", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 1},
-    {"Account": "St. Anselm", "City": "Washington", "State": "DC", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 1},
-    {"Account": "Serafina", "City": "Aventura", "State": "FL", "Premise": "On", "Chain": "Serafina", "Channel": "Restaurant", "Cases": 0.50},
-    # OFF-PREMISE (14 new)
-    {"Account": "Beacon Hill Import Co", "City": "Marblehead", "State": "MA", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 1},
-    {"Account": "Beverage Barn(Northvale)", "City": "Northvale", "State": "NJ", "Premise": "Off", "Chain": "(indep)", "Channel": "Other Off Premise", "Cases": 1},
-    {"Account": "Boss Liquor", "City": "Thornton", "State": "CO", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 1},
-    {"Account": "Cask And Cork Southington", "City": "Southington", "State": "CT", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 1},
-    {"Account": "Circus Liquor", "City": "South Pasadena", "State": "CA", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 1},
-    {"Account": "Harris Teeter #168", "City": "St Simons Islan", "State": "GA", "Premise": "Off", "Chain": "Harris Teeter", "Channel": "Supermarket", "Cases": 1},
-    {"Account": "Route 41 Spirits Llc", "City": "Marietta", "State": "GA", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 1},
-    {"Account": "Boise Consumr Co-Op Wine1", "City": "Boise", "State": "ID", "Premise": "Off", "Chain": "(indep)", "Channel": "Small Grocery Store", "Cases": 0.58},
-    {"Account": "Food Lion #0484", "City": "Louisa", "State": "VA", "Premise": "Off", "Chain": "Food Lion", "Channel": "Supermarket", "Cases": 0.50},
-    {"Account": "Food Lion #1402", "City": "Orange", "State": "VA", "Premise": "Off", "Chain": "Food Lion", "Channel": "Supermarket", "Cases": 0.50},
-    {"Account": "Food Lion #2518", "City": "Woodbridge", "State": "VA", "Premise": "Off", "Chain": "Food Lion", "Channel": "Supermarket", "Cases": 0.50},
-    {"Account": "Food Lion #2600", "City": "Goochland", "State": "VA", "Premise": "Off", "Chain": "Food Lion", "Channel": "Supermarket", "Cases": 0.50},
-    {"Account": "Palm Beach Liquors", "City": "Delray Beach", "State": "FL", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 0.50},
-    {"Account": "Food Lion #0682", "City": "Greensboro", "State": "NC", "Premise": "Off", "Chain": "Food Lion", "Channel": "Supermarket", "Cases": 0.42},
+    # ON-PREMISE (7 new)
+    {"Account": "Dream Displacement Llc", "City": "Brooklyn", "State": "NY", "Premise": "On", "Chain": "(indep)", "Channel": "Golf/ Country Club", "Cases": 1},
+    {"Account": "Hexx@Paris Lv", "City": "Las Vegas", "State": "NV", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 1},
+    {"Account": "Lucchesi S", "City": "Norwalk", "State": "CT", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 1},
+    {"Account": "Sauvage", "City": "Winter Haven", "State": "FL", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 1},
+    {"Account": "Pamlico Deli", "City": "Frisco", "State": "NC", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.75},
+    {"Account": "Boards & Barrels Bistro", "City": "Woodland Park", "State": "CO", "Premise": "On", "Chain": "(indep)", "Channel": "Bar/Tavern", "Cases": 0.58},
+    {"Account": "Oak And Ember Steakhouse", "City": "Stuart", "State": "FL", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.50},
+    # OFF-PREMISE (7 new)
+    {"Account": "Global Sphere Trading Company", "City": "Washington", "State": "DC", "Premise": "Off", "Chain": "(indep)", "Channel": "Other Off Premise", "Cases": 5},
+    {"Account": "Soigne", "City": "Edgartown", "State": "MA", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 1.17},
+    {"Account": "Cheektowaga Wine And Spirits", "City": "Buffalo", "State": "NY", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 1},
+    {"Account": "Petes Fresh Market #22", "City": "New Lenox", "State": "IL", "Premise": "Off", "Chain": "Petes Fresh Market", "Channel": "Supermarket", "Cases": 1},
+    {"Account": "Florida Cork & Bottle", "City": "Indian Harbour Beach", "State": "FL", "Premise": "Off", "Chain": "(indep)", "Channel": "Liquor/Package Store", "Cases": 0.50},
+    {"Account": "Food Lion #0681", "City": "Ashland", "State": "VA", "Premise": "Off", "Chain": "Food Lion", "Channel": "Supermarket", "Cases": 0.50},
+    {"Account": "Total Wine #1010", "City": "Tempe", "State": "AZ", "Premise": "Off", "Chain": "Total Wine & More", "Channel": "Liquor/Package Store", "Cases": 0.50},
 ])
 
 # NEW first-timers below 1/3 case (scrubbed per new methodology, Oct 2026 onward)
 new_pods_watchlist = pd.DataFrame([
-    {"Account": "Mountain Social", "City": "Bethel", "State": "ME", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.17},
-    {"Account": "Old Marsh Golf Club Inc", "City": "Palm Beach Gardens", "State": "FL", "Premise": "On", "Chain": "Clubprocure", "Channel": "Golf/ Country Club", "Cases": 0.17},
-    {"Account": "Bubo", "City": "New York", "State": "NY", "Premise": "On", "Chain": "(indep)", "Channel": "Bar/Tavern", "Cases": 0.08},
-    {"Account": "Cantina Rosa", "City": "Chicago", "State": "IL", "Premise": "On", "Chain": "(indep)", "Channel": "Bar/Tavern", "Cases": 0.08},
-    {"Account": "Chemistry", "City": "Chicago", "State": "IL", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.08},
-    {"Account": "Chevron", "City": "Dania Beach", "State": "FL", "Premise": "Off", "Chain": "(indep)", "Channel": "Convenience/ Gas", "Cases": 0.08},
-    {"Account": "Chevron 27", "City": "Fort Lauderdale", "State": "FL", "Premise": "Off", "Chain": "(indep)", "Channel": "Convenience/ Gas", "Cases": 0.08},
-    {"Account": "Forno S Of Italy", "City": "Houston", "State": "TX", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.08},
-    {"Account": "Kc S Uptown Saloon", "City": "Pillager", "State": "MN", "Premise": "On", "Chain": "(indep)", "Channel": "Bar/Tavern", "Cases": 0.08},
-    {"Account": "Mordecai Brown", "City": "Chicago", "State": "IL", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.08},
-    {"Account": "Schilling", "City": "New York", "State": "NY", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.08},
-    {"Account": "Shooter S On The Water", "City": "Cleveland", "State": "OH", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.08},
-    {"Account": "Reids Fine Foods (Barclay)", "City": "Charlotte", "State": "NC", "Premise": "Off", "Chain": "Reids Fine Foods", "Channel": "Fine Wine Store", "Cases": 0},
-    {"Account": "Senna House Cala", "City": "Scottsdale", "State": "AZ", "Premise": "On", "Chain": "(indep)", "Channel": "Hotel/ Motel", "Cases": 0},
+    {"Account": "Food Lion #0592", "City": "Williamsburg", "State": "VA", "Premise": "Off", "Chain": "Food Lion", "Channel": "Supermarket", "Cases": 0.25},
+    {"Account": "Harris Teeter #15", "City": "Clover", "State": "SC", "Premise": "Off", "Chain": "Harris Teeter", "Channel": "Supermarket", "Cases": 0.25},
+    {"Account": "Total Wine & More #217", "City": "Newport News", "State": "VA", "Premise": "Off", "Chain": "Total Wine & More", "Channel": "Fine Wine Store", "Cases": 0.25},
+    {"Account": "Union Tavern", "City": "Anacortes", "State": "WA", "Premise": "On", "Chain": "(indep)", "Channel": "Bar/Tavern", "Cases": 0.25},
+    {"Account": "Fumarys", "City": "Mesa", "State": "AZ", "Premise": "Off", "Chain": "(indep)", "Channel": "Other Off Premise", "Cases": 0.17},
+    {"Account": "Far Away Wine And Provisions", "City": "Phoenix", "State": "AZ", "Premise": "On", "Chain": "(indep)", "Channel": "Bar/Tavern", "Cases": 0.08},
+    {"Account": "Muriels", "City": "New Orleans", "State": "LA", "Premise": "On", "Chain": "(indep)", "Channel": "Restaurant", "Cases": 0.08},
+    {"Account": "Darlings", "City": "Easthampton", "State": "MA", "Premise": "On", "Chain": "(indep)", "Channel": "Bar/Tavern", "Cases": 0},
+    {"Account": "Hotel Alpenrock", "City": "Breckenridge", "State": "CO", "Premise": "On", "Chain": "Curio Collection By Hilton", "Channel": "Hotel/ Motel", "Cases": 0},
+    {"Account": "Ingles #428", "City": "Clarkesville", "State": "GA", "Premise": "Off", "Chain": "Ingles", "Channel": "Supermarket", "Cases": 0},
+    {"Account": "Supreme Liquors - Westport", "City": "Westport", "State": "CT", "Premise": "Off", "Chain": "Bevmax", "Channel": "Liquor/Package Store", "Cases": 0},
 ])
 new_pods_week = new_pods_week.sort_values(["Premise", "Cases"], ascending=[True, False]).reset_index(drop=True)
 
@@ -970,7 +962,7 @@ st.markdown("---")
 # ══════════════════════════════════════════════════════════════════════════════
 # SHARED MONTH OPTIONS
 # ══════════════════════════════════════════════════════════════════════════════
-DEPL_MONTHS = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov26"]
+DEPL_MONTHS = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov26", "Dec26"]
 SHIP_MONTHS = ["Dec '25", "Jan '26", "Feb '26", "Mar '26", "Apr '26", "May '26", "Jun '26", "Jul '26", "Aug '26", "Sep '26", "Oct '26"]
 ALL_STATES = sorted(set(on_states["State"].tolist() + off_states["State"].tolist()))
 
@@ -990,7 +982,7 @@ if active_tab == "Overview":
     with c1:
         st.markdown(kpi("Total Depletions YTD", f"{total_cases:,.2f}", f"Cases · samples excl · as of {DEPLETION_AS_OF}", dark=True), unsafe_allow_html=True)
     with c2:
-        st.markdown(kpi("Total YTD PODs", "2,532", "32 active states", dark=True), unsafe_allow_html=True)
+        st.markdown(kpi("Total YTD PODs", "2,556", "32 active states", dark=True), unsafe_allow_html=True)
     with c3:
         st.markdown(kpi("Cases Shipped", "9,307", "Dec '25 – Oct '26 · 11 months"), unsafe_allow_html=True)
     with c4:
@@ -1070,7 +1062,7 @@ if active_tab == "Overview":
     # Monthly detail — click column headers to sort
     st.markdown("<br>", unsafe_allow_html=True)
     section_title("Monthly Detail")
-    st.caption("Oct final · Nov final · data through 11/30/2026 (13 of 30 days = Nov final). Click any column to sort.")
+    st.caption("Oct final · Dec MTD through 12/04/2026 (13% of month) (13 of 30 days = Nov final). Click any column to sort.")
     cd_filt = channel_detail[channel_detail["Short"].isin(ov_months)].copy()
     cd_display = cd_filt[["Month", "Total Depletions", "Compare Ref", "Depl Change vs LM", "% Change vs LM", "On-Premise", "Off-Premise"]].copy()
     st.dataframe(
@@ -1220,7 +1212,7 @@ if active_tab == "Overview":
                 <p style="margin:4px 0 0; font-size:11px; color:rgba(255,255,255,0.6); letter-spacing:0.1em;">TOTAL CASES</p>
             </div>
             <div style="text-align:center;">
-                <p style="margin:0; font-size:30px; font-weight:900; color:white; line-height:1;">2,532</p>
+                <p style="margin:0; font-size:30px; font-weight:900; color:white; line-height:1;">2,556</p>
                 <p style="margin:4px 0 0; font-size:11px; color:rgba(255,255,255,0.6); letter-spacing:0.1em;">TOTAL PODS</p>
             </div>
             <div style="text-align:center;">
@@ -1330,7 +1322,7 @@ elif active_tab == "Depletions":
 
     # Monthly detail table — same-period MoM for partial months
     section_title("Monthly Depletion Detail")
-    st.caption(f"Samples excluded · as of {DEPLETION_AS_OF} · Oct final · Nov final · data through 11/30/2026. Click any column to sort.")
+    st.caption(f"Samples excluded · as of {DEPLETION_AS_OF} · Oct final · Dec MTD through 12/04/2026 (13% of month). Click any column to sort.")
     cd_filt = channel_detail[channel_detail["Short"].isin(dp_months)].copy()
     cd_display = cd_filt[["Month", "Total Depletions", "Total PODs", "Compare Ref", "Depl Change vs LM", "% Change vs LM", "On-Premise", "Off-Premise"]].copy()
     st.dataframe(
@@ -1351,7 +1343,7 @@ elif active_tab == "Depletions":
 
     # ── State Performance — Jun / Jul / Aug with new PODs ──
     section_title("State Performance — Sep / Oct / Nov")
-    st.caption(f"As of {DEPLETION_AS_OF}. Sep and Oct final, Nov final (through 11/30). 'YTD PODs' = unique accounts active YTD. 'New Sep/Oct/Nov PODs' = accounts that first depleted Lucci that month. Samples excluded.")
+    st.caption(f"As of {DEPLETION_AS_OF}. Sep and Oct final, Dec MTD through 12/04 (13% of month). 'YTD PODs' = unique accounts active YTD. 'New Oct/Nov/Dec PODs' = accounts that first depleted Lucci that month. Samples excluded.")
 
     state_view = st.radio(
         "View",
@@ -1364,7 +1356,7 @@ elif active_tab == "Depletions":
     on_f = on_states[on_states["State"].isin(dp_states)].copy()
     off_f = off_states[off_states["State"].isin(dp_states)].copy()
 
-    sp_cols = ["Sep Cases", "Oct Cases", "Nov Cases", "YTD PODs", "New Sep PODs", "New Oct PODs", "New Nov PODs"]
+    sp_cols = ["Oct Cases", "Nov Cases", "Dec Cases", "YTD PODs", "New Oct PODs", "New Nov PODs", "New Dec PODs"]
     if state_view == "On-Premise":
         sp = on_f[["State"] + sp_cols].copy()
     elif state_view == "Off-Premise":
@@ -1374,21 +1366,21 @@ elif active_tab == "Depletions":
         off_agg = off_f.groupby("State", as_index=False)[sp_cols].sum()
         sp = pd.concat([on_agg, off_agg]).groupby("State", as_index=False).sum()
 
-    sp = sp.sort_values("Oct Cases", ascending=False).reset_index(drop=True)
+    sp = sp.sort_values("Nov Cases", ascending=False).reset_index(drop=True)
 
-    sp_display = sp[["State", "Sep Cases", "Oct Cases", "Nov Cases", "YTD PODs", "New Sep PODs", "New Oct PODs", "New Nov PODs"]].copy()
+    sp_display = sp[["State", "Oct Cases", "Nov Cases", "Dec Cases", "YTD PODs", "New Oct PODs", "New Nov PODs", "New Dec PODs"]].copy()
 
-    st.caption("Nov final (through 11/30). Click any column header to sort.")
+    st.caption("Dec MTD through 12/04 (13% of month). Click any column header to sort.")
     st.dataframe(
         sp_display, use_container_width=True, hide_index=True, height=520,
         column_config={
-            "Sep Cases":     st.column_config.NumberColumn("Sep Cases", format="%.2f"),
             "Oct Cases":     st.column_config.NumberColumn("Oct Cases", format="%.2f"),
-            "Nov Cases":     st.column_config.NumberColumn("Nov",  format="%.2f"),
+            "Nov Cases":     st.column_config.NumberColumn("Nov Cases", format="%.2f"),
+            "Dec Cases":     st.column_config.NumberColumn("Dec MTD",   format="%.2f"),
             "YTD PODs":      st.column_config.NumberColumn("YTD PODs", format="%d"),
-            "New Sep PODs":  st.column_config.NumberColumn("New Sep PODs", format="%d"),
             "New Oct PODs":  st.column_config.NumberColumn("New Oct PODs", format="%d"),
             "New Nov PODs":  st.column_config.NumberColumn("New Nov PODs", format="%d"),
+            "New Dec PODs":  st.column_config.NumberColumn("New Dec PODs", format="%d"),
         },
     )
 
@@ -1790,7 +1782,7 @@ elif active_tab == "Account Explorer":
 
     # Summary metrics for the current filter
     ae_cases = ae_filt["ytd_cases"].sum()
-    ae_nov_cases = ae_filt["nov26"].sum() if "nov26" in ae_filt.columns else 0
+    ae_dec_cases = ae_filt["dec26"].sum() if "dec26" in ae_filt.columns else 0
     ae_count = len(ae_filt)
     ae_states_filt = ae_filt["state"].nunique()
     aek1, aek2, aek3, aek4, aek5 = st.columns(5)
@@ -1799,7 +1791,7 @@ elif active_tab == "Account Explorer":
     with aek2:
         st.markdown(kpi("Filtered YTD Cases", f"{ae_cases:,.2f}", f"Across {ae_states_filt} state(s)"), unsafe_allow_html=True)
     with aek3:
-        st.markdown(kpi("Nov Cases", f"{ae_nov_cases:,.2f}", f"Through {DEPLETION_AS_OF} (Nov final)"), unsafe_allow_html=True)
+        st.markdown(kpi("Dec MTD Cases", f"{ae_dec_cases:,.2f}", f"Through {DEPLETION_AS_OF} (13% of month)"), unsafe_allow_html=True)
     with aek4:
         active = int((ae_filt["status"] == "Green").sum())
         st.markdown(kpi("🟢 Active (≤60d)", f"{active:,}", f"{round(active/max(ae_count,1)*100,1)}% of filtered"), unsafe_allow_html=True)
@@ -1810,12 +1802,12 @@ elif active_tab == "Account Explorer":
     # Prep display DataFrame — sortable via st.dataframe native click-to-sort
     ae_display = ae_filt[[
         "account", "city", "state", "premise", "chain", "channel",
-        "ytd_cases", "sep", "oct", "nov26",
+        "ytd_cases", "oct", "nov26", "dec26",
         "last_order_date", "days_since", "status",
     ]].copy()
     ae_display.columns = [
         "Account", "City", "State", "Premise", "Chain", "Channel",
-        "YTD Cases", "Sep", "Oct", "Nov",
+        "YTD Cases", "Oct", "Nov", "Dec MTD",
         "Last Order", "Days Since", "Status",
     ]
     ae_display = ae_display.sort_values("YTD Cases", ascending=False)
@@ -1826,9 +1818,9 @@ elif active_tab == "Account Explorer":
         use_container_width=True, height=650, hide_index=True,
         column_config={
             "YTD Cases": st.column_config.NumberColumn("YTD Cases", format="%.2f"),
-            "Sep":       st.column_config.NumberColumn("Sep", format="%.2f"),
             "Oct":       st.column_config.NumberColumn("Oct", format="%.2f"),
-            "Nov":   st.column_config.NumberColumn("Nov", format="%.2f"),
+            "Nov":       st.column_config.NumberColumn("Nov", format="%.2f"),
+            "Dec MTD":   st.column_config.NumberColumn("Dec MTD", format="%.2f"),
             "Days Since": st.column_config.NumberColumn("Days Since", format="%d"),
         },
     )
