@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-11",
   "weekly": [
     {
       "week_ending": "2026-07-03",
@@ -115,51 +115,52 @@
       "week_ending": "2026-12-04",
       "total_pods": 2556,
       "new_pods": 25
+    },
+    {
+      "week_ending": "2026-12-11",
+      "total_pods": 2586,
+      "new_pods": 33
     }
   ],
   "this_week_by_state": [
     {
-      "state": "FL",
-      "count": 3
+      "state": "NY",
+      "count": 4
     },
     {
-      "state": "AZ",
-      "count": 3
+      "state": "FL",
+      "count": 4
+    },
+    {
+      "state": "GA",
+      "count": 4
     },
     {
       "state": "VA",
       "count": 3
     },
     {
-      "state": "NY",
+      "state": "TX",
       "count": 2
     },
     {
-      "state": "CO",
+      "state": "AZ",
       "count": 2
-    },
-    {
-      "state": "MA",
-      "count": 2
-    },
-    {
-      "state": "CT",
-      "count": 2
-    },
-    {
-      "state": "NV",
-      "count": 1
     },
     {
       "state": "NC",
-      "count": 1
+      "count": 2
     },
     {
       "state": "WA",
-      "count": 1
+      "count": 2
     },
     {
-      "state": "LA",
+      "state": "MO",
+      "count": 2
+    },
+    {
+      "state": "CA",
       "count": 1
     },
     {
@@ -167,51 +168,59 @@
       "count": 1
     },
     {
-      "state": "SC",
+      "state": "MA",
       "count": 1
     },
     {
-      "state": "GA",
+      "state": "CT",
       "count": 1
     },
     {
-      "state": "DC",
+      "state": "LA",
+      "count": 1
+    },
+    {
+      "state": "OR",
+      "count": 1
+    },
+    {
+      "state": "MI",
+      "count": 1
+    },
+    {
+      "state": "ME",
       "count": 1
     }
   ],
   "this_week_by_channel_on": [
     {
       "channel": "RESTAURANT",
-      "count": 6
+      "count": 11
     },
     {
       "channel": "BAR/TAVERN",
-      "count": 4
+      "count": 5
     },
     {
       "channel": "GOLF/ COUNTRY CLUB",
-      "count": 1
-    },
-    {
-      "channel": "HOTEL/ MOTEL",
-      "count": 1
+      "count": 3
     }
   ],
   "this_week_by_channel_off": [
     {
-      "channel": "LIQUOR/PACKAGE STORE",
-      "count": 5
+      "channel": "SUPERMARKET",
+      "count": 9
     },
     {
-      "channel": "SUPERMARKET",
-      "count": 5
+      "channel": "LIQUOR/PACKAGE STORE",
+      "count": 3
+    },
+    {
+      "channel": "NON-RETAIL",
+      "count": 1
     },
     {
       "channel": "OTHER OFF PREMISE",
-      "count": 2
-    },
-    {
-      "channel": "FINE WINE STORE",
       "count": 1
     }
   ]
