@@ -918,6 +918,8 @@ _POD_WARMING        = int((pod_recency_df["status"] == "Yellow").sum())
 _POD_STALE          = int((pod_recency_df["status"] == "Red").sum())
 _POD_ACTIVE_PCT     = (_POD_ACTIVE  / _POD_TOTAL * 100) if _POD_TOTAL else 0
 _POD_INACTIVE_PCT   = 100 - _POD_ACTIVE_PCT
+_POD_STATE_COUNT    = int(pod_recency_df["state"].nunique())
+_POD_YTD_CASES      = float(pod_recency_df["ytd_cases"].sum())
 
 # IRI weekly retail-scan data (Ethica-provided IRI panel)
 _iri_path = os.path.join(os.path.dirname(__file__), "iri.json")
@@ -934,6 +936,7 @@ samples_by_bucket_df = pd.DataFrame(_samples["by_bucket"])
 samples_by_funded_df = pd.DataFrame(_samples["by_funded_by"])
 samples_top_accts_df = pd.DataFrame(_samples["top_accounts"])
 SAMPLES_NOTE = _samples["notes"]
+SAMPLES_AS_OF = _samples.get("as_of", "")
 
 # New PODs velocity (weekly count + this-week breakdown by state/channel)
 with open(os.path.join(os.path.dirname(__file__), "new_pods_velocity.json"), "r", encoding="utf-8") as _f:
@@ -1149,7 +1152,7 @@ if active_tab == "Overview":
     with c1:
         st.markdown(kpi("Total Depletions YTD", f"{total_cases:,.2f}", f"Cases · samples excl · as of {DEPLETION_AS_OF}", dark=True), unsafe_allow_html=True)
     with c2:
-        st.markdown(kpi("Total YTD PODs", f"{_POD_TOTAL:,}", "32 active states", dark=True), unsafe_allow_html=True)
+        st.markdown(kpi("Total YTD PODs", f"{_POD_TOTAL:,}", f"{_POD_STATE_COUNT} active states", dark=True), unsafe_allow_html=True)
     with c3:
         st.markdown(kpi("Avg Cases / POD YTD", f"{_avg_cs_per_pod:.2f}",
                          f"{total_cases:,.0f} cs ÷ {_POD_TOTAL:,} PODs · blended across cohorts"), unsafe_allow_html=True)
@@ -1212,18 +1215,23 @@ if active_tab == "Overview":
         f"YTD mix is {_on_pct:.1f}% / {_off_pct:.1f}%. "
         f"{'On-prem is ahead of target.' if _on_gap >= 0 else f'On-prem is {-_on_gap:.1f} pts short of target.'}"
     )
+    # Per-premise POD counts — use pod_recency as source of truth.
+    _on_pods  = int((pod_recency_df["premise"].astype(str).str.upper() == "ON").sum())
+    _off_pods = int((pod_recency_df["premise"].astype(str).str.upper() == "OFF").sum())
+    _on_cs_per_pod  = total_on  / _on_pods  if _on_pods  else 0
+    _off_cs_per_pod = total_off / _off_pods if _off_pods else 0
     cm1, cm2 = st.columns(2)
     with cm1:
         st.markdown(kpi_goal(
             "On-Premise Share", _on_pct, _on_tgt,
             higher_is_better=True, close_threshold=3,
-            sub_prefix=f"{total_on:,.1f} of {total_cases:,.1f} cs YTD · Avg {total_on/max(_POD_TOTAL,1):.2f} cs/POD blended"
+            sub_prefix=f"{total_on:,.1f} of {total_cases:,.1f} cs YTD · {_on_pods:,} on-prem PODs · {_on_cs_per_pod:.2f} cs/POD"
         ), unsafe_allow_html=True)
     with cm2:
         st.markdown(kpi_goal(
             "Off-Premise Share", _off_pct, _off_tgt,
             higher_is_better=False, close_threshold=3,
-            sub_prefix=f"{total_off:,.1f} of {total_cases:,.1f} cs YTD · we want to bring this down toward {_off_tgt:.0f}%"
+            sub_prefix=f"{total_off:,.1f} of {total_cases:,.1f} cs YTD · {_off_pods:,} off-prem PODs · {_off_cs_per_pod:.2f} cs/POD"
         ), unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
@@ -1457,11 +1465,11 @@ if active_tab == "Overview":
                 <p style="margin:4px 0 0; font-size:11px; color:rgba(255,255,255,0.6); letter-spacing:0.1em;">TOTAL CASES</p>
             </div>
             <div style="text-align:center;">
-                <p style="margin:0; font-size:30px; font-weight:900; color:white; line-height:1;">2,586</p>
+                <p style="margin:0; font-size:30px; font-weight:900; color:white; line-height:1;">{_POD_TOTAL:,}</p>
                 <p style="margin:4px 0 0; font-size:11px; color:rgba(255,255,255,0.6); letter-spacing:0.1em;">TOTAL PODS</p>
             </div>
             <div style="text-align:center;">
-                <p style="margin:0; font-size:30px; font-weight:900; color:white; line-height:1;">32</p>
+                <p style="margin:0; font-size:30px; font-weight:900; color:white; line-height:1;">{_POD_STATE_COUNT}</p>
                 <p style="margin:4px 0 0; font-size:11px; color:rgba(255,255,255,0.6); letter-spacing:0.1em;">STATES</p>
             </div>
         </div>
@@ -1997,7 +2005,11 @@ elif active_tab == "POD Recency":
 # SAMPLE TRACKING — Lucci-funded vs Ethica-funded
 # ══════════════════════════════════════════════════════════════════════════════
 elif active_tab == "Sample Tracking":
-    st.caption(f"📅 Depletion data as of **{DEPLETION_AS_OF}** · Source: Ethica weekly snapshots")
+    st.caption(
+        f"📅 Sample snapshot as of **{SAMPLES_AS_OF}** (older than the depletion feed at {DEPLETION_AS_OF}; "
+        f"monthly bucket columns below reflect Aug–Oct 2026 — a refresh of the sample extractor is pending). "
+        f"Source: Ethica weekly snapshots."
+    )
 
     section_title("Sample Tracking — Lucci vs. Ethica-funded")
     st.caption(
@@ -2021,8 +2033,9 @@ elif active_tab == "Sample Tracking":
                          f"{ethica_ct} accounts · supplier arm / distributor / reps"), unsafe_allow_html=True)
     with smp3:
         total = lucci_ytd + ethica_ytd
+        _gross_depl = _POD_YTD_CASES + total
         st.markdown(kpi("Total sample volume YTD", f"{total:,.2f}",
-                         f"~{(total / (total + 4574) * 100):.1f}% of gross depletions" if (total + 4574) > 0 else ""), unsafe_allow_html=True)
+                         f"~{(total / _gross_depl * 100):.1f}% of gross depletions ({_gross_depl:,.0f} cs)" if _gross_depl > 0 else ""), unsafe_allow_html=True)
 
     # Breakdown by bucket
     st.markdown("<br>", unsafe_allow_html=True)
@@ -2381,4 +2394,4 @@ elif active_tab == "Circana":
 
 
 # ── FOOTER ───────────────────────────────────────────────────────────────────
-st.markdown(f'<p class="footer-text">Data Period: Nov 2025 – Nov 2026 &middot; Depletions thru {DEPLETION_AS_OF} &middot; Samples / internal accounts excluded &middot; Lucci Sales Intelligence</p>', unsafe_allow_html=True)
+st.markdown(f'<p class="footer-text">Data Period: Nov 2025 – Dec 2026 MTD &middot; Depletions thru {DEPLETION_AS_OF} &middot; Samples / internal accounts excluded &middot; Lucci Sales Intelligence</p>', unsafe_allow_html=True)
