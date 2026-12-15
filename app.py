@@ -715,6 +715,7 @@ ship_monthly_cases = pd.DataFrame([
     {"Month": "Aug '26", "Cases": 1318},
     {"Month": "Sep '26", "Cases": 557},
     {"Month": "Oct '26", "Cases": 610},
+    {"Month": "Nov '26", "Cases": 609},
 ])
 
 # Top accounts — chain data from Ethica 05.11.26 (samples removed)
@@ -1127,7 +1128,7 @@ st.markdown("---")
 # SHARED MONTH OPTIONS
 # ══════════════════════════════════════════════════════════════════════════════
 DEPL_MONTHS = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov26", "Dec26"]
-SHIP_MONTHS = ["Dec '25", "Jan '26", "Feb '26", "Mar '26", "Apr '26", "May '26", "Jun '26", "Jul '26", "Aug '26", "Sep '26", "Oct '26"]
+SHIP_MONTHS = ["Dec '25", "Jan '26", "Feb '26", "Mar '26", "Apr '26", "May '26", "Jun '26", "Jul '26", "Aug '26", "Sep '26", "Oct '26", "Nov '26"]
 ALL_STATES = sorted(set(on_states["State"].tolist() + off_states["State"].tolist()))
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1153,7 +1154,7 @@ if active_tab == "Overview":
         st.markdown(kpi("Avg Cases / POD YTD", f"{_avg_cs_per_pod:.2f}",
                          f"{total_cases:,.0f} cs ÷ {_POD_TOTAL:,} PODs · blended across cohorts"), unsafe_allow_html=True)
     with c4:
-        st.markdown(kpi("Cases Shipped", "9,307", "Dec '25 – Oct '26 · 11 months"), unsafe_allow_html=True)
+        st.markdown(kpi("Cases Shipped", "9,916", "Dec '25 – Nov '26 · 12 months"), unsafe_allow_html=True)
     with c5:
         _rv  = REORDER_METRICS["reorder_volume_pct"]
         _rc  = REORDER_METRICS["reorder_cases"]
@@ -1472,7 +1473,7 @@ if active_tab == "Overview":
 # SHIPMENTS & REVENUE
 # ══════════════════════════════════════════════════════════════════════════════
 elif active_tab == "Shipments":
-    st.caption("📅 Shipment data through Oct 2026 · Source: Lucci Payment Process + October 2026 Coms file")
+    st.caption("📅 Shipment data through Nov 2026 · Source: Lucci Payment Process + Nov 2026 Coms file (2026 YTD = 7,614 cs)")
     sh_months = st.multiselect("Filter by Month", SHIP_MONTHS, default=SHIP_MONTHS, key="sh_months")
     sc_filt = ship_monthly_cases[ship_monthly_cases["Month"].isin(sh_months)].reset_index(drop=True)
 
