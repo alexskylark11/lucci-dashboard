@@ -126,6 +126,31 @@ html, body, [class*="css"] {{
     font-size: 13px;
     color: rgba(255,255,255,0.7);
 }}
+.goal-badge {{
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-top: 6px;
+    width: fit-content;
+}}
+.goal-badge-ahead {{ background: #166534; color: white; }}
+.goal-badge-close {{ background: #a16207; color: white; }}
+.goal-badge-behind {{ background: #991b1b; color: white; }}
+.goal-benchmark {{
+    font-size: 11px;
+    color: {TEXT_LIGHT};
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+}}
+.goal-benchmark-dark {{
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+}}
 
 .section-title {{
     display: flex;
@@ -252,6 +277,43 @@ def kpi(label, value, sub="", dark=False):
         <span class="kpi-label{s}">{label}</span>
         <span class="kpi-value{s}">{value}</span>
         <span class="kpi-sub{s}">{sub_text}</span>
+    </div>"""
+
+
+def _goal_class(delta_pts, higher_is_better, close_threshold):
+    """Pick ahead/close/behind bucket for a numeric delta."""
+    if higher_is_better:
+        if delta_pts >= 0:
+            return "goal-badge-ahead", "ON TRACK"
+        if abs(delta_pts) <= close_threshold:
+            return "goal-badge-close", "CLOSE"
+        return "goal-badge-behind", "BEHIND"
+    # lower-is-better (e.g. stale %)
+    if delta_pts <= 0:
+        return "goal-badge-ahead", "ON TRACK"
+    if delta_pts <= close_threshold:
+        return "goal-badge-close", "CLOSE"
+    return "goal-badge-behind", "BEHIND"
+
+
+def kpi_goal(label, actual_num, target_num, unit="%", sub_prefix="", dark=False,
+             higher_is_better=True, close_threshold=5, fmt="{:.1f}", target_label="Goal"):
+    """KPI card with inline goal-vs-benchmark badge. actual/target as raw numbers."""
+    s = "-dark" if dark else ""
+    delta = actual_num - target_num
+    badge_class, badge_text = _goal_class(delta, higher_is_better, close_threshold)
+    sign = "+" if delta >= 0 else ""
+    delta_str = f"{sign}{delta:.1f}{unit}" if unit == "%" else f"{sign}{delta:.1f}"
+    value_str = fmt.format(actual_num) + unit
+    target_str = fmt.format(target_num) + unit
+    sub_block = f'<span class="kpi-sub{s}">{sub_prefix}</span>' if sub_prefix else ''
+    return f"""
+    <div class="kpi-card{s}">
+        <span class="kpi-label{s}">{label}</span>
+        <span class="kpi-value{s}">{value_str}</span>
+        <span class="goal-benchmark{s}">{target_label}: {target_str} · Δ {delta_str}</span>
+        <span class="goal-badge {badge_class}">{badge_text}</span>
+        {sub_block}
     </div>"""
 
 
@@ -444,6 +506,21 @@ REORDER_METRICS = {
         {"first_month": "Nov", "pods": 112, "avg_ytd_cases": 0.88, "months_tracked": 1, "avg_monthly_velocity": 0.88},
         {"first_month": "Dec MTD", "pods": 50, "avg_ytd_cases": 0.66, "months_tracked": 1, "avg_monthly_velocity": 0.66},
     ],
+}
+
+# ─── 2026 BENCHMARKS (from "Path to 25,000 Cases" plan) ───────────────────────
+# Top-level goals to compare live performance against. Reorder + New PODs/wk are
+# 2026-year targets; cases/POD/year are 2027 plan targets but useful directional
+# benchmarks mid-year. Channel mix is the 2027 plan mix we're moving toward.
+BENCHMARKS_2026 = {
+    "new_pods_per_week":        48,     # 2,500 PODs / 52 weeks
+    "reorder_rate_overall_pct": 45.0,   # 2026 overall "used in the plan"
+    "reorder_rate_on_pct":      30.0,   # 2026 on-prem
+    "reorder_rate_off_pct":     52.0,   # 2026 off-prem
+    "cases_per_pod_year_new":   7.0,    # 2027 plan: new PODs avg 7 cs/yr
+    "cases_per_pod_year_existing": 6.0, # 2027 plan: reordering existing PODs avg 6 cs/yr
+    "channel_on_target_pct":    36.0,   # 2027 plan mix (ON)
+    "channel_off_target_pct":   64.0,   # 2027 plan mix (OFF)
 }
 
 grand_monthly = pd.DataFrame([
@@ -830,6 +907,17 @@ pod_recency_df = pd.DataFrame(_recency["pods"])
 POD_RECENCY_AS_OF = _recency["as_of"]
 POD_RECENCY_EARLIEST_SNAPSHOT = _recency["earliest_snapshot"]
 
+# Compute POD active/warming/stale summary counts here (used by Overview goal
+# tracker + rebuilt POD Recency tab). Chain / trade-channel joins that need
+# on_trade_channels / off_trade_channels happen later, after those frames are
+# built.
+_POD_TOTAL          = len(pod_recency_df)
+_POD_ACTIVE         = int((pod_recency_df["status"] == "Green").sum())
+_POD_WARMING        = int((pod_recency_df["status"] == "Yellow").sum())
+_POD_STALE          = int((pod_recency_df["status"] == "Red").sum())
+_POD_ACTIVE_PCT     = (_POD_ACTIVE  / _POD_TOTAL * 100) if _POD_TOTAL else 0
+_POD_INACTIVE_PCT   = 100 - _POD_ACTIVE_PCT
+
 # IRI weekly retail-scan data (Ethica-provided IRI panel)
 _iri_path = os.path.join(os.path.dirname(__file__), "iri.json")
 with open(_iri_path, "r", encoding="utf-8") as _f:
@@ -947,9 +1035,77 @@ on_trade_channels = pd.DataFrame([
     {"Trade Channel": "Fine Dining / White Tablecloth", "YTD Cases": 0.25, "Dec": 0, "Jan": 0, "Feb": 0, "Mar": 0.25, "Apr": 0, "May": 0, "Jun": 0, "Jul": 0, "Aug": 0, "Sep": 0, "Oct": 0},
     {"Trade Channel": "Recreation / Entertainment", "YTD Cases": 0.17, "Dec": 0, "Jan": 0, "Feb": 0, "Mar": 0.08, "Apr": 0, "May": 0, "Jun": 0.08, "Jul": 0, "Aug": 0, "Sep": 0, "Oct": 0},
 ])
-top_accounts["Chg vs LM"] = top_accounts["Sep Cases"] - top_accounts["Aug Cases"]
+
+# ─── Re-derive top-account / trade-channel monthly rollups from pod_recency ────
+# The hardcoded top_accounts / on_trade_channels / off_trade_channels frames
+# above only carry Jan→Oct columns. pod_recency_df carries every month through
+# Dec MTD, so we join Nov26 / Dec26 columns onto the existing frames (and extend
+# the trade-channel frames) rather than rebuilding chain/channel lookups from
+# scratch (which would lose the manual "States" column on top_accounts).
+def _norm_name(s):
+    return str(s).strip().upper().replace(" & ", " AND ").replace("&", "AND")
+
+_pr_df = pod_recency_df.copy()
+_pr_df["_chain_key"] = _pr_df["chain"].fillna("").map(_norm_name)
+_pr_df["_acct_key"]  = _pr_df["account"].fillna("").map(_norm_name)
+
+# Chain-level monthly cases (sum across all accounts for that chain).
+_chain_nov_dec = _pr_df.groupby("_chain_key", as_index=False)[["nov26", "dec26"]].sum()
+_chain_nov_dec.columns = ["_chain_key", "Nov26 Cases", "Dec26 Cases"]
+
+_top_acct_key = top_accounts["Account"].map(_norm_name)
+_top_acct_merge = pd.DataFrame({"_chain_key": _top_acct_key}).merge(
+    _chain_nov_dec, on="_chain_key", how="left"
+).fillna(0)
+top_accounts["Nov Cases"] = _top_acct_merge["Nov26 Cases"].values
+top_accounts["Dec Cases"] = _top_acct_merge["Dec26 Cases"].values
+
+# state_top_accounts enrichment: lookup by chain+state (same chain may span states).
+_pr_chain_state = _pr_df.groupby(["_chain_key", "state"], as_index=False)[["nov26", "dec26"]].sum()
+_pr_chain_state.columns = ["_chain_key", "State", "Nov Cases", "Dec Cases"]
+_sta_key = state_top_accounts["Account"].map(_norm_name)
+_sta_merge = pd.DataFrame({"_chain_key": _sta_key, "State": state_top_accounts["State"].values}).merge(
+    _pr_chain_state, on=["_chain_key", "State"], how="left"
+).fillna(0)
+state_top_accounts["Nov Cases"] = _sta_merge["Nov Cases"].values
+state_top_accounts["Dec Cases"] = _sta_merge["Dec Cases"].values
+
+# Account-level lookup for top_restaurants_bars (uses Restaurant + State + City).
+_pr_acct_cs = _pr_df.groupby(["_acct_key", "state", "city"], as_index=False)[["nov26", "dec26"]].sum()
+_pr_acct_cs.columns = ["_acct_key", "State", "City", "Nov", "Dec"]
+_pr_acct_cs["City"] = _pr_acct_cs["City"].map(lambda c: str(c).upper())
+_rb_key = top_restaurants_bars["Restaurant"].map(_norm_name)
+_rb_merge = pd.DataFrame({
+    "_acct_key": _rb_key,
+    "State":     top_restaurants_bars["State"].values,
+    "City":      top_restaurants_bars["City"].map(lambda c: str(c).upper()).values,
+}).merge(_pr_acct_cs, on=["_acct_key", "State", "City"], how="left").fillna(0)
+top_restaurants_bars["Nov"] = _rb_merge["Nov"].values
+top_restaurants_bars["Dec"] = _rb_merge["Dec"].values
+
+# Trade channel rollups — derive Nov26 / Dec26 from pod_recency_df.
+def _normalize_channel(s):
+    out = str(s).strip().upper().replace("/", " ")
+    return " ".join(out.split())  # collapse any run of whitespace to single space
+
+_pr_df["_chan_key"] = _pr_df["channel"].fillna("").map(_normalize_channel)
+_pr_chan_month = _pr_df.groupby(["premise", "_chan_key"], as_index=False)[["nov26", "dec26"]].sum()
+
+def _add_nov_dec_to_trade(trade_df, premise_token):
+    _sub = _pr_chan_month[_pr_chan_month["premise"].astype(str).str.upper() == premise_token]
+    _sub = _sub.rename(columns={"_chan_key": "_key", "nov26": "Nov", "dec26": "Dec"})
+    _keys = trade_df["Trade Channel"].map(_normalize_channel)
+    _merge = pd.DataFrame({"_key": _keys}).merge(_sub[["_key", "Nov", "Dec"]], on="_key", how="left").fillna(0)
+    trade_df["Nov"] = _merge["Nov"].values
+    trade_df["Dec"] = _merge["Dec"].values
+    return trade_df
+
+off_trade_channels = _add_nov_dec_to_trade(off_trade_channels, "OFF")
+on_trade_channels  = _add_nov_dec_to_trade(on_trade_channels,  "ON")
+
+top_accounts["Chg vs LM"] = top_accounts["Oct Cases"] - top_accounts["Sep Cases"]
 top_accounts["% Growth"] = top_accounts.apply(
-    lambda r: ((r["Sep Cases"] - r["Aug Cases"]) / r["Aug Cases"] * 100) if r["Aug Cases"] > 0 else (float("inf") if r["Sep Cases"] > 0 else 0),
+    lambda r: ((r["Oct Cases"] - r["Sep Cases"]) / r["Sep Cases"] * 100) if r["Sep Cases"] > 0 else (float("inf") if r["Oct Cases"] > 0 else 0),
     axis=1,
 )
 
@@ -986,22 +1142,88 @@ if active_tab == "Overview":
     total_on = cm_filt["On-Premise"].sum()
     total_off = cm_filt["Off-Premise"].sum()
 
+    # ── Top KPI strip ───────────────────────────────────────────────────────
+    _avg_cs_per_pod = total_cases / _POD_TOTAL if _POD_TOTAL else 0
     c1, c2, c3, c4, c5 = st.columns(5)
     with c1:
         st.markdown(kpi("Total Depletions YTD", f"{total_cases:,.2f}", f"Cases · samples excl · as of {DEPLETION_AS_OF}", dark=True), unsafe_allow_html=True)
     with c2:
-        st.markdown(kpi("Total YTD PODs", "2,586", "32 active states", dark=True), unsafe_allow_html=True)
+        st.markdown(kpi("Total YTD PODs", f"{_POD_TOTAL:,}", "32 active states", dark=True), unsafe_allow_html=True)
     with c3:
-        st.markdown(kpi("Cases Shipped", "9,307", "Dec '25 – Oct '26 · 11 months"), unsafe_allow_html=True)
+        st.markdown(kpi("Avg Cases / POD YTD", f"{_avg_cs_per_pod:.2f}",
+                         f"{total_cases:,.0f} cs ÷ {_POD_TOTAL:,} PODs · blended across cohorts"), unsafe_allow_html=True)
     with c4:
-        _rr  = REORDER_METRICS["reorder_rate_pct"]
-        _rr_on  = REORDER_METRICS["reorder_rate_on_pct"]
-        _rr_off = REORDER_METRICS["reorder_rate_off_pct"]
-        st.markdown(kpi("Reorder Rate", f"{_rr:.1f}%", f"On {_rr_on:.0f}% · Off {_rr_off:.0f}% · of eligible PODs"), unsafe_allow_html=True)
+        st.markdown(kpi("Cases Shipped", "9,307", "Dec '25 – Oct '26 · 11 months"), unsafe_allow_html=True)
     with c5:
         _rv  = REORDER_METRICS["reorder_volume_pct"]
         _rc  = REORDER_METRICS["reorder_cases"]
         st.markdown(kpi("Reorder Volume", f"{_rv:.1f}%", f"{_rc:,.0f} cases from repeat orders"), unsafe_allow_html=True)
+
+    # ── Goal Tracker — benchmark-anchored KPIs ──────────────────────────────
+    st.markdown("<br>", unsafe_allow_html=True)
+    section_title("2026 Goal Tracker — Actual vs Plan")
+    st.caption(
+        "Benchmarks pulled from the Path-to-25,000-Cases plan. "
+        "Reorder rates use a 60-day lookback on PODs that have had time to come back. "
+        "New PODs/wk shows this week + 4-wk trailing avg against the ~48/wk 2026 goal."
+    )
+    _rr      = REORDER_METRICS["reorder_rate_pct"]
+    _rr_on   = REORDER_METRICS["reorder_rate_on_pct"]
+    _rr_off  = REORDER_METRICS["reorder_rate_off_pct"]
+    _velo_df = velocity_df.dropna(subset=["new_pods"])
+    _wk_actual = int(_velo_df["new_pods"].iloc[-1]) if len(_velo_df) else 0
+    _wk_avg4   = _velo_df.tail(4)["new_pods"].mean() if len(_velo_df) >= 4 else (_velo_df["new_pods"].mean() if len(_velo_df) else 0)
+
+    g1, g2, g3, g4 = st.columns(4)
+    with g1:
+        st.markdown(kpi_goal(
+            "Reorder Rate — Overall", _rr, BENCHMARKS_2026["reorder_rate_overall_pct"],
+            sub_prefix=f"{REORDER_METRICS['reorder_count']:,} / {REORDER_METRICS['eligible_pods']:,} eligible PODs"
+        ), unsafe_allow_html=True)
+    with g2:
+        st.markdown(kpi_goal(
+            "Reorder Rate — On-Prem", _rr_on, BENCHMARKS_2026["reorder_rate_on_pct"],
+            sub_prefix="60-day lookback on on-prem accounts"
+        ), unsafe_allow_html=True)
+    with g3:
+        st.markdown(kpi_goal(
+            "Reorder Rate — Off-Prem", _rr_off, BENCHMARKS_2026["reorder_rate_off_pct"],
+            sub_prefix="60-day lookback on off-prem accounts"
+        ), unsafe_allow_html=True)
+    with g4:
+        st.markdown(kpi_goal(
+            "New PODs This Week", float(_wk_actual), float(BENCHMARKS_2026["new_pods_per_week"]),
+            unit="", fmt="{:.0f}", close_threshold=5,
+            sub_prefix=f"4-wk avg: {_wk_avg4:.1f}/wk · goal ~48/wk"
+        ), unsafe_allow_html=True)
+
+    # ── Channel mix vs 36/64 target ─────────────────────────────────────────
+    st.markdown("<br>", unsafe_allow_html=True)
+    section_title("Channel Mix — Actual vs 36/64 Target")
+    _on_pct  = (total_on  / total_cases * 100) if total_cases else 0
+    _off_pct = (total_off / total_cases * 100) if total_cases else 0
+    _on_tgt  = BENCHMARKS_2026["channel_on_target_pct"]
+    _off_tgt = BENCHMARKS_2026["channel_off_target_pct"]
+    _on_gap  = _on_pct - _on_tgt     # +ve = ahead of target
+    _off_gap = _off_pct - _off_tgt   # +ve = still over-indexed on off-prem
+    st.caption(
+        f"The 25k plan assumes a {_on_tgt:.0f}% / {_off_tgt:.0f}% On-Prem / Off-Prem split. "
+        f"YTD mix is {_on_pct:.1f}% / {_off_pct:.1f}%. "
+        f"{'On-prem is ahead of target.' if _on_gap >= 0 else f'On-prem is {-_on_gap:.1f} pts short of target.'}"
+    )
+    cm1, cm2 = st.columns(2)
+    with cm1:
+        st.markdown(kpi_goal(
+            "On-Premise Share", _on_pct, _on_tgt,
+            higher_is_better=True, close_threshold=3,
+            sub_prefix=f"{total_on:,.1f} of {total_cases:,.1f} cs YTD · Avg {total_on/max(_POD_TOTAL,1):.2f} cs/POD blended"
+        ), unsafe_allow_html=True)
+    with cm2:
+        st.markdown(kpi_goal(
+            "Off-Premise Share", _off_pct, _off_tgt,
+            higher_is_better=False, close_threshold=3,
+            sub_prefix=f"{total_off:,.1f} of {total_cases:,.1f} cs YTD · we want to bring this down toward {_off_tgt:.0f}%"
+        ), unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
     col1, col2 = st.columns(2)
@@ -1119,10 +1341,14 @@ if active_tab == "Overview":
         f"📍 Week of {DEPLETION_AS_OF} · samples excluded · accounts that first depleted Lucci during this week"
     )
 
+    _bench_wk = BENCHMARKS_2026["new_pods_per_week"]
+    _bench_delta = n_total - _bench_wk
+    _bench_sign = "+" if _bench_delta >= 0 else ""
     npk1, npk2, npk3, npk4 = st.columns(4)
     with npk1:
         st.markdown(kpi("🆕 New PODs This Week", f"{n_total}",
-                         f"{'+' if vs_avg >= 0 else ''}{vs_avg} vs 4-wk avg ({last4:.0f})", dark=True), unsafe_allow_html=True)
+                         f"{'+' if vs_avg >= 0 else ''}{vs_avg} vs 4-wk avg ({last4:.0f}) · "
+                         f"{_bench_sign}{_bench_delta} vs ~{_bench_wk}/wk goal", dark=True), unsafe_allow_html=True)
     with npk2:
         st.markdown(kpi("New · On-Premise", f"{n_on}", f"{cs_on:.2f} cases"), unsafe_allow_html=True)
     with npk3:
@@ -1130,20 +1356,30 @@ if active_tab == "Overview":
     with npk4:
         st.markdown(kpi("States with new PODs", f"{state_count}", f"{cs_total:.2f} cases added"), unsafe_allow_html=True)
 
-    # (b) Weekly velocity — last 8 weeks with WoW % change
+    # (b) Weekly velocity — last 8 weeks with WoW % change + vs-goal column
     st.markdown("<br>", unsafe_allow_html=True)
     section_title("New PODs · Week-over-Week")
-    st.caption("Weekly new-account count with the % change vs. the prior week. Watching for deceleration.")
+    _bench_wk = BENCHMARKS_2026["new_pods_per_week"]
+    _wk_hits = 0
+    _wk_total = 0
     velo_recent = velo.tail(8).copy()
     velo_recent["Week Ending"] = velo_recent["week_ending"].dt.strftime("%b %d")
     velo_recent["New PODs"] = velo_recent["new_pods"].astype(int)
     velo_recent["WoW %"] = velo_recent["new_pods"].pct_change() * 100
+    velo_recent["vs Goal"] = velo_recent["new_pods"] - _bench_wk
+    _wk_hits = int((velo_recent["New PODs"] >= _bench_wk).sum())
+    _wk_total = int(len(velo_recent))
+    st.caption(
+        f"Weekly new-account count with WoW % change and delta vs the 2026 ~{_bench_wk}/wk goal. "
+        f"Last {_wk_total} weeks hit the goal **{_wk_hits}/{_wk_total}** times. Watching for deceleration."
+    )
     st.dataframe(
-        velo_recent[["Week Ending", "New PODs", "WoW %"]],
+        velo_recent[["Week Ending", "New PODs", "WoW %", "vs Goal"]],
         use_container_width=True, hide_index=True, height=310,
         column_config={
             "New PODs": st.column_config.NumberColumn("New PODs", format="%d"),
             "WoW %":    st.column_config.NumberColumn("WoW %",    format="%+.1f%%"),
+            "vs Goal":  st.column_config.NumberColumn(f"vs ~{_bench_wk}/wk goal", format="%+d"),
         },
     )
 
@@ -1349,9 +1585,9 @@ elif active_tab == "Depletions":
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # ── State Performance — Jun / Jul / Aug with new PODs ──
-    section_title("State Performance — Sep / Oct / Nov")
-    st.caption(f"As of {DEPLETION_AS_OF}. Sep and Oct final, Dec MTD through 12/11 (35% of month). 'YTD PODs' = unique accounts active YTD. 'New Oct/Nov/Dec PODs' = accounts that first depleted Lucci that month. Samples excluded.")
+    # ── State Performance — Oct / Nov / Dec with new PODs ──
+    section_title("State Performance — Oct / Nov / Dec")
+    st.caption(f"As of {DEPLETION_AS_OF}. Oct and Nov final · Dec MTD through 12/11 (35% of month). 'YTD PODs' = unique accounts active YTD. 'New Oct/Nov/Dec PODs' = accounts that first depleted Lucci that month. Samples excluded.")
 
     state_view = st.radio(
         "View",
@@ -1405,20 +1641,21 @@ elif active_tab == "Depletions":
         label_visibility="collapsed",
     )
     sda = state_top_accounts[state_top_accounts["State"] == drill_state].copy()
-    sda["Chg vs LM"] = sda["Sep Cases"] - sda["Aug Cases"]
+    sda["Chg vs LM"] = sda["Dec Cases"] - sda["Nov Cases"]
     sda["% Growth"] = sda.apply(
-        lambda r: ((r["Sep Cases"] - r["Aug Cases"]) / r["Aug Cases"] * 100) if r["Aug Cases"] > 0 else (float("inf") if r["Sep Cases"] > 0 else 0),
+        lambda r: ((r["Dec Cases"] - r["Nov Cases"]) / r["Nov Cases"] * 100) if r["Nov Cases"] > 0 else (float("inf") if r["Dec Cases"] > 0 else 0),
         axis=1,
     )
+    sda = sda.sort_values("YTD Cases", ascending=False)
     st.dataframe(
-        sda[["Account", "Premise", "YTD Cases", "YTD PODs", "Aug Cases", "Sep Cases", "Oct Cases"]],
+        sda[["Account", "Premise", "YTD Cases", "YTD PODs", "Oct Cases", "Nov Cases", "Dec Cases"]],
         use_container_width=True, hide_index=True, height=480,
         column_config={
             "YTD Cases": st.column_config.NumberColumn("YTD Cases", format="%.2f"),
             "YTD PODs":  st.column_config.NumberColumn("YTD PODs", format="%d"),
-            "Aug Cases": st.column_config.NumberColumn("Aug Cases", format="%.2f"),
-            "Sep Cases": st.column_config.NumberColumn("Sep Cases", format="%.2f"),
-            "Oct Cases": st.column_config.NumberColumn("Oct",   format="%.2f"),
+            "Oct Cases": st.column_config.NumberColumn("Oct",     format="%.2f"),
+            "Nov Cases": st.column_config.NumberColumn("Nov",     format="%.2f"),
+            "Dec Cases": st.column_config.NumberColumn("Dec MTD", format="%.2f"),
         },
     )
 
@@ -1427,78 +1664,61 @@ elif active_tab == "Depletions":
     section_title("Top 10 Restaurants & Bars by YTD Depletions")
     st.caption(f"On-premise restaurants, bars, and fine-dining accounts · sorted by YTD cases · as of {DEPLETION_AS_OF} · Samples excluded")
     st.dataframe(
-        top_restaurants_bars[["Rank", "Restaurant", "City", "State", "Chain", "Channel", "YTD Cases", "Aug", "Sep", "Oct"]],
+        top_restaurants_bars[["Rank", "Restaurant", "City", "State", "Chain", "Channel", "YTD Cases", "Oct", "Nov", "Dec"]],
         use_container_width=True, hide_index=True, height=560,
         column_config={
             "Rank":      st.column_config.NumberColumn("Rank", format="%d"),
             "YTD Cases": st.column_config.NumberColumn("YTD Cases", format="%.2f"),
-            "Aug":       st.column_config.NumberColumn("Aug", format="%.2f"),
-            "Sep":       st.column_config.NumberColumn("Sep", format="%.2f"),
             "Oct":       st.column_config.NumberColumn("Oct", format="%.2f"),
+            "Nov":       st.column_config.NumberColumn("Nov", format="%.2f"),
+            "Dec":       st.column_config.NumberColumn("Dec MTD", format="%.2f"),
         },
     )
 
     # Trade channel breakdown — Jan through current, with MTD + %vs Jul same-period
     st.markdown("<br>", unsafe_allow_html=True)
 
-    def _tc_with_mtd(df):
-        """Add Sep same-period and '% vs Sep' columns."""
+    def _tc_with_mom(df):
+        """Add '% vs LM' (Nov → Dec MTD, or Oct → Nov when Dec = 0) column."""
         out = df.copy()
-        out["Sep (same-period)"] = out["Sep"]
-        out["% vs Sep"] = out.apply(
-            lambda r: ((r["Oct"] - r["Sep (same-period)"]) / r["Sep (same-period)"] * 100) if r["Sep (same-period)"] > 0 else 0,
+        out["% vs LM"] = out.apply(
+            lambda r: ((r["Dec"] - r["Nov"]) / r["Nov"] * 100) if r["Nov"] > 0 else (float("inf") if r["Dec"] > 0 else 0),
             axis=1,
         )
         return out
 
+    _tc_cols = ["Trade Channel", "YTD Cases", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "% vs LM"]
+    _tc_colcfg = {
+        "YTD Cases": st.column_config.NumberColumn("YTD Cases", format="%.2f"),
+        "Jan": st.column_config.NumberColumn("Jan", format="%.2f"),
+        "Feb": st.column_config.NumberColumn("Feb", format="%.2f"),
+        "Mar": st.column_config.NumberColumn("Mar", format="%.2f"),
+        "Apr": st.column_config.NumberColumn("Apr", format="%.2f"),
+        "May": st.column_config.NumberColumn("May", format="%.2f"),
+        "Jun": st.column_config.NumberColumn("Jun", format="%.2f"),
+        "Jul": st.column_config.NumberColumn("Jul", format="%.2f"),
+        "Aug": st.column_config.NumberColumn("Aug", format="%.2f"),
+        "Sep": st.column_config.NumberColumn("Sep", format="%.2f"),
+        "Oct": st.column_config.NumberColumn("Oct", format="%.2f"),
+        "Nov": st.column_config.NumberColumn("Nov", format="%.2f"),
+        "Dec": st.column_config.NumberColumn("Dec MTD", format="%.2f"),
+        "% vs LM": st.column_config.NumberColumn("% Dec MTD vs Nov", format="%+.1f%%"),
+    }
+
     section_title("Off-Premise by Trade Channel")
-    st.caption(f"As of {DEPLETION_AS_OF} · Jan 2026 → Oct final · '% vs Sep' compares Oct cases to Sep. Click any column to sort. Samples / internal excluded.")
-    tc_off = _tc_with_mtd(off_trade_channels)
-    st.dataframe(
-        tc_off[["Trade Channel", "YTD Cases", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "% vs Sep"]],
-        use_container_width=True, hide_index=True, height=360,
-        column_config={
-            "YTD Cases": st.column_config.NumberColumn("YTD Cases", format="%.2f"),
-            "Jan": st.column_config.NumberColumn("Jan", format="%.2f"),
-            "Feb": st.column_config.NumberColumn("Feb", format="%.2f"),
-            "Mar": st.column_config.NumberColumn("Mar", format="%.2f"),
-            "Apr": st.column_config.NumberColumn("Apr", format="%.2f"),
-            "May": st.column_config.NumberColumn("May", format="%.2f"),
-            "Jun": st.column_config.NumberColumn("Jun", format="%.2f"),
-            "Jul": st.column_config.NumberColumn("Jul", format="%.2f"),
-            "Aug": st.column_config.NumberColumn("Aug", format="%.2f"),
-            "Sep": st.column_config.NumberColumn("Sep", format="%.2f"),
-            "Oct": st.column_config.NumberColumn("Oct 1–30", format="%.2f"),
-            "% vs Sep": st.column_config.NumberColumn("% vs Sep (same-period)", format="%+.1f%%"),
-        },
-    )
+    st.caption(f"As of {DEPLETION_AS_OF} · Jan → Nov final · Dec MTD (35% of month) · '% Dec MTD vs Nov' compares partial Dec cases to the full prior month. Samples / internal excluded.")
+    tc_off = _tc_with_mom(off_trade_channels)
+    st.dataframe(tc_off[_tc_cols], use_container_width=True, hide_index=True, height=360, column_config=_tc_colcfg)
 
     section_title("On-Premise by Trade Channel")
-    st.caption(f"As of {DEPLETION_AS_OF} · Jan 2026 → Oct final · '% vs Sep' compares Oct cases to Sep. Click any column to sort. Samples / internal excluded.")
-    tc_on = _tc_with_mtd(on_trade_channels)
-    st.dataframe(
-        tc_on[["Trade Channel", "YTD Cases", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "% vs Sep"]],
-        use_container_width=True, hide_index=True, height=360,
-        column_config={
-            "YTD Cases": st.column_config.NumberColumn("YTD Cases", format="%.2f"),
-            "Jan": st.column_config.NumberColumn("Jan", format="%.2f"),
-            "Feb": st.column_config.NumberColumn("Feb", format="%.2f"),
-            "Mar": st.column_config.NumberColumn("Mar", format="%.2f"),
-            "Apr": st.column_config.NumberColumn("Apr", format="%.2f"),
-            "May": st.column_config.NumberColumn("May", format="%.2f"),
-            "Jun": st.column_config.NumberColumn("Jun", format="%.2f"),
-            "Jul": st.column_config.NumberColumn("Jul", format="%.2f"),
-            "Aug": st.column_config.NumberColumn("Aug", format="%.2f"),
-            "Sep": st.column_config.NumberColumn("Sep", format="%.2f"),
-            "Oct": st.column_config.NumberColumn("Oct 1–30", format="%.2f"),
-            "% vs Sep": st.column_config.NumberColumn("% vs Sep (same-period)", format="%+.1f%%"),
-        },
-    )
+    st.caption(f"As of {DEPLETION_AS_OF} · Jan → Nov final · Dec MTD (35% of month) · '% Dec MTD vs Nov' compares partial Dec cases to the full prior month. Samples / internal excluded.")
+    tc_on = _tc_with_mom(on_trade_channels)
+    st.dataframe(tc_on[_tc_cols], use_container_width=True, hide_index=True, height=360, column_config=_tc_colcfg)
 
     # Top 15 accounts - toggleable (Overall / On / Off)
     st.markdown("<br>", unsafe_allow_html=True)
     section_title("Top 15 Accounts by YTD Depletions")
-    st.caption(f"As of {DEPLETION_AS_OF} · Oct final · Samples / internal accounts excluded · Source: Ethica depletion report")
+    st.caption(f"As of {DEPLETION_AS_OF} · Oct & Nov final · Dec MTD through 12/11 · Samples / internal accounts excluded · Source: Ethica depletion report")
 
     acct_view = st.radio(
         "Account view",
@@ -1521,15 +1741,15 @@ elif active_tab == "Depletions":
         use_container_width=True,
     )
 
-    acct_display = ta_filt[["Account", "Premise", "States", "YTD Cases", "YTD PODs", "Aug Cases", "Sep Cases", "Oct Cases"]].copy()
+    acct_display = ta_filt[["Account", "Premise", "States", "YTD Cases", "YTD PODs", "Oct Cases", "Nov Cases", "Dec Cases"]].copy()
     st.dataframe(
         acct_display, use_container_width=True, hide_index=True, height=560,
         column_config={
             "YTD Cases": st.column_config.NumberColumn("YTD Cases", format="%.2f"),
             "YTD PODs":  st.column_config.NumberColumn("YTD PODs", format="%d"),
-            "Aug Cases": st.column_config.NumberColumn("Aug", format="%.2f"),
-            "Sep Cases": st.column_config.NumberColumn("Sep", format="%.2f"),
-            "Oct Cases": st.column_config.NumberColumn("Oct", format="%.2f"),
+            "Oct Cases": st.column_config.NumberColumn("Oct",     format="%.2f"),
+            "Nov Cases": st.column_config.NumberColumn("Nov",     format="%.2f"),
+            "Dec Cases": st.column_config.NumberColumn("Dec MTD", format="%.2f"),
         },
     )
 
@@ -1603,30 +1823,125 @@ elif active_tab == "Depletions":
 elif active_tab == "POD Recency":
     st.caption(f"📅 Depletion data as of **{DEPLETION_AS_OF}** · Samples / internal accounts excluded · Source: Ethica weekly snapshots")
 
-    section_title("POD Order Recency — All Accounts")
+    section_title("POD Order Recency — Active vs Inactive")
     st.caption(
-        f"All {len(pod_recency_df):,} active PODs flagged by days since last order (samples excluded). "
-        f"🟢 Green = ordered within 60d · 🟡 Yellow = 60–90d · 🔴 Red = 90+d. "
-        f"Built from weekly Ethica snapshots (earliest: {POD_RECENCY_EARLIEST_SNAPSHOT}); accounts whose first visible activity predates that date are conservatively flagged Red."
+        f"All {len(pod_recency_df):,} PODs bucketed by days since last order (samples excluded). "
+        f"🟢 **Active** = ordered within 60 days · 🟡 **Warming** = 60–90 days · 🔴 **Stale** = 90+ days. "
+        f"Lead metric is the Active share — the percentage of our POD universe still buying on a regular cadence. "
+        f"Built from weekly Ethica snapshots (earliest: {POD_RECENCY_EARLIEST_SNAPSHOT})."
     )
 
     n_red = int((pod_recency_df["status"] == "Red").sum())
     n_yel = int((pod_recency_df["status"] == "Yellow").sum())
     n_grn = int((pod_recency_df["status"] == "Green").sum())
     n_total_recency = len(pod_recency_df)
-    pct_atrisk = round((n_red + n_yel) / n_total_recency * 100, 1) if n_total_recency else 0
+    pct_active   = round(n_grn / n_total_recency * 100, 1) if n_total_recency else 0
+    pct_warming  = round(n_yel / n_total_recency * 100, 1) if n_total_recency else 0
+    pct_stale    = round(n_red / n_total_recency * 100, 1) if n_total_recency else 0
+    pct_inactive = round(100 - pct_active, 1)
 
-    rk1, rk2, rk3, rk4 = st.columns(4)
+    # ── PERCENTAGE-first KPI strip ─────────────────────────────────────────
+    rk1, rk2, rk3, rk4, rk5 = st.columns(5)
     with rk1:
         st.markdown(kpi("Total Active PODs", f"{n_total_recency:,}", "Samples excluded", dark=True), unsafe_allow_html=True)
     with rk2:
-        st.markdown(kpi("🔴 Stale (90+ days)", f"{n_red:,}", f"{round(n_red/n_total_recency*100,1)}% of PODs"), unsafe_allow_html=True)
+        st.markdown(kpi("🟢 % Active (≤60d)", f"{pct_active:.1f}%",
+                         f"{n_grn:,} PODs still ordering on cadence"), unsafe_allow_html=True)
     with rk3:
-        st.markdown(kpi("🟡 Warming (60–90d)", f"{n_yel:,}", f"{round(n_yel/n_total_recency*100,1)}% of PODs"), unsafe_allow_html=True)
+        st.markdown(kpi("🟡 % Warming (60–90d)", f"{pct_warming:.1f}%",
+                         f"{n_yel:,} PODs — call this week"), unsafe_allow_html=True)
     with rk4:
-        st.markdown(kpi("🟢 Active (≤60 days)", f"{n_grn:,}", f"{round(n_grn/n_total_recency*100,1)}% of PODs"), unsafe_allow_html=True)
+        st.markdown(kpi("🔴 % Stale (90+d)", f"{pct_stale:.1f}%",
+                         f"{n_red:,} PODs lapsed — reorder recovery"), unsafe_allow_html=True)
+    with rk5:
+        st.markdown(kpi("% Inactive (combined)", f"{pct_inactive:.1f}%",
+                         f"{n_yel + n_red:,} PODs not ordered in 60+ days"), unsafe_allow_html=True)
 
-    st.markdown(f"<p style='margin:8px 0; font-size:13px; color:#6b7280;'><strong>At-risk:</strong> {n_red + n_yel:,} PODs ({pct_atrisk}%) haven't ordered in 60+ days.</p>", unsafe_allow_html=True)
+    # ── Active-vs-Inactive hero donut ──────────────────────────────────────
+    st.markdown("<br>", unsafe_allow_html=True)
+    rc1, rc2 = st.columns([1, 1.3])
+    with rc1:
+        section_title("Active vs Inactive")
+        _donut = go.Figure(data=[go.Pie(
+            labels=["🟢 Active (≤60d)", "🟡 Warming (60–90d)", "🔴 Stale (90+d)"],
+            values=[n_grn, n_yel, n_red],
+            hole=0.55,
+            marker=dict(colors=[RED, "#e9b949", "#7f1d1d"]),
+            textinfo="label+percent",
+            textfont=dict(size=12, color=TEXT_DARK),
+            sort=False,
+        )])
+        _donut.update_layout(
+            showlegend=False,
+            margin=dict(l=10, r=10, t=10, b=10),
+            height=320,
+            paper_bgcolor=WHITE,
+            annotations=[dict(text=f"<b>{pct_active:.1f}%</b><br><span style='font-size:11px'>ACTIVE</span>",
+                              x=0.5, y=0.5, font=dict(size=22, color=RED), showarrow=False)],
+        )
+        st.plotly_chart(_donut, use_container_width=True)
+    with rc2:
+        section_title("% Active by State (top 15)")
+        _by_state = (pod_recency_df
+            .assign(_is_active=lambda d: (d["status"] == "Green").astype(int))
+            .groupby("state", as_index=False)
+            .agg(total=("account", "size"), active=("_is_active", "sum"))
+        )
+        _by_state["% Active"] = (_by_state["active"] / _by_state["total"] * 100).round(1)
+        _by_state = _by_state[_by_state["total"] >= 10].sort_values("% Active", ascending=False).head(15)
+        _by_state.columns = ["State", "Total PODs", "Active PODs", "% Active"]
+        st.dataframe(
+            _by_state, use_container_width=True, hide_index=True, height=320,
+            column_config={
+                "Total PODs":  st.column_config.NumberColumn("Total PODs", format="%d"),
+                "Active PODs": st.column_config.NumberColumn("Active PODs", format="%d"),
+                "% Active":    st.column_config.ProgressColumn("% Active", format="%.1f%%", min_value=0, max_value=100),
+            },
+        )
+
+    # ── % Active by Premise and Channel ────────────────────────────────────
+    st.markdown("<br>", unsafe_allow_html=True)
+    rc3, rc4 = st.columns(2)
+    with rc3:
+        section_title("% Active by Premise")
+        _by_prem = (pod_recency_df
+            .assign(_is_active=lambda d: (d["status"] == "Green").astype(int))
+            .groupby("premise", as_index=False)
+            .agg(total=("account", "size"), active=("_is_active", "sum"))
+        )
+        _by_prem["% Active"] = (_by_prem["active"] / _by_prem["total"] * 100).round(1)
+        _by_prem.columns = ["Premise", "Total PODs", "Active PODs", "% Active"]
+        st.dataframe(
+            _by_prem.sort_values("% Active", ascending=False),
+            use_container_width=True, hide_index=True, height=160,
+            column_config={
+                "Total PODs":  st.column_config.NumberColumn("Total PODs", format="%d"),
+                "Active PODs": st.column_config.NumberColumn("Active PODs", format="%d"),
+                "% Active":    st.column_config.ProgressColumn("% Active", format="%.1f%%", min_value=0, max_value=100),
+            },
+        )
+    with rc4:
+        section_title("% Active by Channel (top 10 by POD count)")
+        _by_chan = (pod_recency_df
+            .assign(_is_active=lambda d: (d["status"] == "Green").astype(int))
+            .groupby("channel", as_index=False)
+            .agg(total=("account", "size"), active=("_is_active", "sum"))
+        )
+        _by_chan["% Active"] = (_by_chan["active"] / _by_chan["total"] * 100).round(1)
+        _by_chan = _by_chan[_by_chan["total"] >= 20].sort_values("total", ascending=False).head(10)
+        _by_chan.columns = ["Channel", "Total PODs", "Active PODs", "% Active"]
+        st.dataframe(
+            _by_chan, use_container_width=True, hide_index=True, height=360,
+            column_config={
+                "Total PODs":  st.column_config.NumberColumn("Total PODs", format="%d"),
+                "Active PODs": st.column_config.NumberColumn("Active PODs", format="%d"),
+                "% Active":    st.column_config.ProgressColumn("% Active", format="%.1f%%", min_value=0, max_value=100),
+            },
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    section_title("Full Account List — filter + search")
+    st.markdown(f"<p style='margin:8px 0; font-size:13px; color:#6b7280;'><strong>At-risk:</strong> {n_red + n_yel:,} PODs ({pct_inactive:.1f}%) haven't ordered in 60+ days.</p>", unsafe_allow_html=True)
 
     # Filters
     rec_states = sorted(v for v in pod_recency_df["state"].unique() if v and str(v) != "nan")
